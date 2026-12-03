@@ -8,11 +8,10 @@ import tempfile
 from pathlib import Path
 
 from . import tts
-from .overlay import segment_ass
+from .overlay import layout, segment_ass
 from .spec import VideoSpec, description_text
 
 FPS = 30
-VIDEO_TOP, VIDEO_H = 780, 1000      # area the clip is fitted into
 CLIP_VOL_WITH_VOICE = 0.25
 CLIP_VOL_NO_VOICE = 1.0
 
@@ -49,8 +48,11 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
     log(f"voice backend: {tts.backend() if spec.voice != 'none' else 'off'}")
 
     ordered = spec.ordered
+    L = layout(spec)
+    bg = spec.background.lstrip("#")
     segments: list[Path] = []
     total = 0.0
+    played: set[int] = set()
     for i, clip in enumerate(ordered):
         info = _probe(clip.file)
         avail = max(info["duration"] - clip.start, 0.5)
@@ -63,7 +65,7 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
             narration = f"{spec.hook} {narration}"
         if i == len(ordered) - 1 and spec.outro:
             narration = f"{narration} {spec.outro}"
-        narration_start = 0.7  # after the big number pop
+        narration_start = 0.3
         vo_wav = tmp / f"vo_{i}.wav"
         vo_dur = tts.speak(narration, vo_wav, voice=spec.voice)
 
@@ -73,14 +75,15 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
         pad = max(seg_dur - clip_len, 0)
 
         ass = tmp / f"seg_{i}.ass"
-        ass.write_text(segment_ass(spec, clip, seg_dur, narration, narration_start, vo_dur))
+        ass.write_text(segment_ass(spec, clip, set(played), seg_dur, narration, narration_start, vo_dur))
+        played.add(clip.rank)
 
+        vh = L["video_h"]
         v = (
-            f"[0:v]fps={FPS},scale={1080}:{1920}:force_original_aspect_ratio=increase,"
-            f"crop=1080:1920,gblur=sigma=28,eq=brightness=-0.22:saturation=0.8[bg];"
-            f"[0:v]fps={FPS},scale=1040:{VIDEO_H}:force_original_aspect_ratio=decrease,setsar=1[fg];"
-            f"[bg][fg]overlay=(W-w)/2:{VIDEO_TOP}+({VIDEO_H}-h)/2,"
-            f"tpad=stop_mode=clone:stop_duration={pad:.3f},"
+            f"color=c=0x{bg}:s=1080x1920:r={FPS}:d={seg_dur:.3f}[bg];"
+            f"[0:v]fps={FPS},scale=1080:{vh}:force_original_aspect_ratio=increase,"
+            f"crop=1080:{vh},setsar=1,tpad=stop_mode=clone:stop_duration={pad:.3f}[fg];"
+            f"[bg][fg]overlay=0:{L['video_top']}:shortest=1,"
             f"subtitles=filename='{_filter_path(ass)}',format=yuv420p[v]"
         )
         inputs = ["-ss", f"{clip.start:.3f}", "-t", f"{clip_len:.3f}", "-i", str(clip.file)]

@@ -31,11 +31,26 @@ class VideoSpec:
     voice: str = "af_heart"         # Kokoro voice id; "none" disables voiceover
     max_clip_seconds: float = 9.0
     platform: str = "TikTok"        # used in credit text
+    background: str = "#2B2A2A"     # solid background colour
+    video_height: float = 80.0      # % of the frame the clip fills
+    title_stroke: int = 0           # outline on the title text
+    captions: bool = True           # word-group captions of the commentary
+    order: str | list = "countdown" # countdown | countup | shuffle | [ranks in play order]
     extra: dict = field(default_factory=dict)
 
     @property
     def ordered(self) -> list[Clip]:
-        """Countdown order: #5 first, #1 last."""
+        """Play order. Default countdown: #5 first, #1 last."""
+        by_rank = {c.rank: c for c in self.clips}
+        if isinstance(self.order, list):
+            return [by_rank[int(r)] for r in self.order]
+        if self.order == "countup":
+            return sorted(self.clips, key=lambda c: c.rank)
+        if self.order == "shuffle":
+            import random
+            rest = [c for c in self.clips if c.rank != 1]
+            random.Random(self.title).shuffle(rest)
+            return rest + [by_rank[1]]  # keep #1 as the payoff
         return sorted(self.clips, key=lambda c: -c.rank)
 
 
@@ -70,15 +85,21 @@ def load_spec(path: str | Path) -> VideoSpec:
         voice=data.get("voice", "af_heart"),
         max_clip_seconds=float(data.get("max_clip_seconds", 9.0)),
         platform=data.get("platform", "TikTok"),
+        background=data.get("background", "#2B2A2A"),
+        video_height=float(data.get("video_height", 80)),
+        title_stroke=int(data.get("title_stroke", 0)),
+        captions=bool(data.get("captions", True)),
+        order=data.get("order", "countdown"),
         extra={k: v for k, v in data.items() if k not in {
-            "title", "hook", "clips", "outro", "voice", "max_clip_seconds", "platform"}},
+            "title", "hook", "clips", "outro", "voice", "max_clip_seconds", "platform",
+            "background", "video_height", "title_stroke", "captions", "order"}},
     )
 
 
 def description_text(spec: VideoSpec) -> str:
     """YouTube description with every creator credited."""
     lines = [spec.title, "", "Clips featured (go follow them):"]
-    for c in spec.ordered:
+    for c in sorted(spec.clips, key=lambda c: -c.rank):
         src = f" {c.source_url}" if c.source_url else ""
         lines.append(f"#{c.rank} {c.label}: {c.credit} on {spec.platform}{src}")
     lines += ["", "Ranking and commentary by Ranked Vault.", "#shorts #ranking #top5"]
