@@ -66,10 +66,93 @@ It's deliberately minimal.
 policy says compilations like that aren't eligible for monetization, so Ranked Vault keeps a short
 original line (voice and caption) on every clip.
 
-## Other viblo tools (not needed for the ranking channel)
+## The rest of viblo, tool by tool
 
-Auto Clipping (long video to vertical clips), Simple Editor, AI Video Editor, AI Voiceover,
-Faceless/Explainer video (script to video), Reframe, Upscale, image and video generators
-(Kling, Seedance, Veo, etc.), Cinema Studio, UGC Factory, Canvas, Relight, Video Downloader
-and an MCP server. Most are paid AI generation. Auto Clipping and Reframe are worth rebuilding
-later if a second channel uses long videos.
+Every tool below was opened on the trial and its inputs and settings recorded. Nothing was generated.
+"AI-gen" means the output comes from a paid generative model, so rebuilding it means paying an API
+or running a heavy open model.
+
+### Shorts tools (editing real footage)
+
+**Auto Clipping** (long video to vertical clips). Three steps: Upload, Instruction, Review.
+- Upload: a YouTube link ("Download from URL") or a file. Tips: must have speech, 1 minute to 1.5 hours long.
+- Instruction: "What clips do you want to create?" (up to 100 words, or "Use default": find 5 viral
+  moments of 1-2 minutes each), plus an optional "Describe your video content" (100 words).
+- "Find Viral Moments" analyzes for 3-5 minutes, then Review lists the clips, already reframed to
+  vertical with captions, ready for the Simple Editor.
+- How it likely works: transcribe the video, have an LLM score segments for hook and payoff, cut,
+  face-track to crop to 9:16, and add captions.
+
+**Simple Editor** (one clip to a finished Short). Six steps:
+1. Upload: a link (YouTube, TikTok, Instagram) or a file (MP4, AVI, MOV, WMV up to 500 MB).
+2. Style Subtitles: templates (Custom, Random, then about 22 presets). The presets include plain white
+   bold, yellow glow, lime outline, black text on a yellow box, pink italic, gold serif, white with one
+   word highlighted in blue, white with one word on a red box, red script, and blue outline. Settings:
+   font, size, stroke, background color, scaling, and position.
+3. Edit Subtitles: the auto transcript, editable line by line.
+4. Edit Video: layout presets **Full Video, Split Screen, Streamer Blurred** (the clip over a blurred
+   copy of itself), **Black Box** (the clip in a black frame), plus video configuration.
+5. Edit Title: three title-card styles: black text on a white box, plain white text, white text on a black box.
+6. Edit Watermark: upload a PNG or JPG, or pick a template (an @handle text, a Kick/Twitch-style badge, brand logos).
+
+**AI Video Editor / Advance Editor** (a full timeline editor)
+- Left rail: Media (Upload, AI Gen, Library, Assets), Import, Add Logo, Text, Shape, Properties,
+  Animation & Transition, Volume, Subtitles, Record, Speech.
+- A canvas preset (SHORTS/REELS), background color, a multi-track timeline, undo and redo, save as draft, and Render.
+
+**Reframe Video**: upload 4s to 5 min of video. Model "Viblo Smart Reframe", choose the aspect ratio
+(16:9 shown, plus 9:16 and others) and resolution (1080p). The subject is tracked so it stays in frame.
+
+**Video Downloader**: paste a YouTube, Instagram or TikTok URL and get download links.
+
+**Generate AI Voiceover**: a script (typed, from the Library, or uploaded) and a voice, then Generate.
+The voice list (Adam, Alice, Bella, Bill, Brian, Callum, Charlie, Chris, Daniel, Eric, George, Harry,
+Jessica, Laura, Liam, Lily, Matilda, River, Roger, Sarah, Will) is ElevenLabs' standard voice set,
+so viblo resells ElevenLabs here.
+
+### Script-to-video tools (AI-gen)
+
+**Faceless Video**: one prompt or pasted script ("5 tech facts with voiceover"), with preset
+categories History, Educational, Storytelling and Gaming. It makes an AI narrator, stock visuals and dynamic captions.
+
+**Explainer Video**: a prompt, link or document, with visual styles Stickman Cartoon, 3D Papercraft,
+Watercolor Chronicle and Editorial Motion Graphics. The output is structured scenes with voiceover and motion graphics.
+
+**UGC Factory**: AI avatar "creator" videos for ads (digital actors reading a script).
+
+### Generation tools (AI-gen)
+
+- **AI Video Generator**: a prompt plus up to 9 images, 3 videos and 3 audio references. Models include
+  Seedance 2.5 (4-30s, 480p-1080p), Kling, Veo, MiniMax, Grok Imagine and Wan. Options: bitrate, 1-4 videos,
+  duration, aspect ratio, resolution, and Extend Video.
+- **Cinema Studio**: scene direction with Film Setup, Camera, Color Palette and Lighting (each on Auto or set),
+  up to 50 reference elements, #tags and @references, 1080p, 16:9, 5s, 1-4 outputs.
+- **Image Generator / Image Editor / Relight / Canvas**: image models (Nano Banana Pro, GPT Image 2,
+  Seedream, FLUX.2, Qwen, Ideogram), edits, relighting, and an infinite canvas for prompt-based editing.
+- **Image Upscale / Video Upscale**: upscale to 2K-4K images, or video to 1080p-8K (ByteDance Upscale,
+  "UGC" preset).
+- **Supercomputer**: an agent workspace ("research, plan, and create") with project templates such as
+  "Create a faceless YouTube short explaining AI history".
+
+### Account and other
+
+- **Library**: all your outputs grouped as Videos, Image, Voices, Projects and Draft.
+- **Free Course: "The Blueprint: YouTube Shorts Success"**: 8 sections, 18 lectures, 2h 33m.
+  Foundations, Mindset, Niche Mastery (with live niche scouting), the Shorts algorithm, Channel Setup
+  (branding, description, warming up), Scaling (a Shorts framework), Content Theory, Monetization
+  (YPP payouts, music royalties), and a bonus on hiring editors. **Worth Alex watching before cancelling.**
+- **Viblo MCP**: connects viblo to Claude (Creator plan and up).
+- Tutorial, Help Center, Discord and Affiliate links. Credits are one shared balance across every tool.
+
+## What we rebuild, and in what order
+
+| Order | Feature | Why | Cost to run |
+|---|---|---|---|
+| 1 | **Video Ranking** (done: layout, numbers, labels, order, captions, voice) | The core of Ranked Vault | Free |
+| 2 | **Caption templates** (5-6 styles: white bold, yellow, word-highlight box, etc.) | The biggest visual upgrade, and it rotates styles to avoid the "template" look | Free |
+| 3 | **Whisper transcription** of clip audio for real captions | Matches viblo's auto captions | Free (local) |
+| 4 | **Simple Editor layouts**: Blurred, Black Box, Split Screen; title cards; watermark (@RankVault-Daily) | Gives variety between uploads | Free |
+| 5 | **Clip download helper** (TikTok's own Save button where creators allow it) | Replaces viblo's link import within TikTok's terms | Free |
+| 6 | **Voice options**: several Kokoro voices with tone presets, plus hook and CTA | Matches viblo's voiceover panel | Free |
+| 7 | **Auto Clipping and Reframe** (transcribe, have Claude pick moments, crop to 9:16) | For a second channel built from long videos | Free (local) |
+| Later / skip | Faceless and Explainer video, UGC avatars, AI video and image generation, upscaling | These are paid AI models. Rebuilding means paying an API (often more than viblo), and none of them is needed for a ranking channel | Paid |
