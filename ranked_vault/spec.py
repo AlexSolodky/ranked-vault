@@ -34,7 +34,11 @@ class VideoSpec:
     background: str = "#2B2A2A"     # solid background colour
     video_height: float = 80.0      # % of the frame the clip fills
     title_stroke: int = 0           # outline on the title text
-    captions: bool = True           # word-group captions of the commentary
+    captions: bool = True           # captions on/off
+    caption_style: str = "random"   # see captions.TEMPLATES, or "random"
+    caption_source: str = "voice"   # voice = our narration | clip = the clip's own speech (Whisper)
+    tone: str = "energetic"         # voice pace preset, see tts.TONES
+    watermark: str = ""             # e.g. "@RankVault-Daily" (text) or a path to a PNG
     order: str | list = "countdown" # countdown | countup | shuffle | [ranks in play order]
     extra: dict = field(default_factory=dict)
 
@@ -90,9 +94,16 @@ def load_spec(path: str | Path) -> VideoSpec:
         title_stroke=int(data.get("title_stroke", 0)),
         captions=bool(data.get("captions", True)),
         order=data.get("order", "countdown"),
+        caption_style=data.get("caption_style", "random"),
+        caption_source=data.get("caption_source", "voice"),
+        tone=data.get("tone", "energetic"),
+        watermark=(str((base / data["watermark"]).resolve())
+                   if str(data.get("watermark", "")).lower().endswith((".png", ".jpg", ".jpeg"))
+                   else data.get("watermark", "")),
         extra={k: v for k, v in data.items() if k not in {
             "title", "hook", "clips", "outro", "voice", "max_clip_seconds", "platform",
-            "background", "video_height", "title_stroke", "captions", "order"}},
+            "background", "video_height", "title_stroke", "captions", "order",
+            "caption_style", "caption_source", "tone", "watermark"}},
     )
 
 

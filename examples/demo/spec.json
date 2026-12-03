@@ -47,5 +47,8 @@
   "background": "#2B2A2A",
   "video_height": 80,
   "order": "countdown",
-  "captions": true
+  "captions": true,
+  "caption_style": "highlight_lime",
+  "watermark": "@RankVault-Daily",
+  "tone": "energetic"
 }
