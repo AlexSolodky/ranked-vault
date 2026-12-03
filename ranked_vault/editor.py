@@ -60,10 +60,10 @@ def _esc(s: str) -> str:
 def _title_style(style: str) -> str:
     # BorderStyle 3 draws an opaque box in OutlineColour behind the text
     if style == "whitebox":
-        return "Style: T,Inter ExtraBold,62,&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,0,0,3,18,0,8,80,80,0,1"
+        return "Style: T,Inter ExtraBold,62,&H00000000,&H00000000,&H00FFFFFF,&H00FFFFFF,0,0,0,0,100,100,0,0,3,18,0,8,60,200,0,1"
     if style == "blackbox":
-        return "Style: T,Inter ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,3,18,0,8,80,80,0,1"
-    return "Style: T,Inter Display Black,70,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,7,0,8,80,80,0,1"
+        return "Style: T,Inter ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,3,18,0,8,60,200,0,1"
+    return "Style: T,Inter Display Black,70,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,7,0,8,60,200,0,1"
 
 
 def _video_box(layout: str) -> tuple[int, int]:
@@ -81,27 +81,27 @@ def build_ass(job: EditJob, duration: float, cap_y: int, title_y: int, words: li
 ScriptType: v4.00+
 PlayResX: {W}
 PlayResY: {H}
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 {_title_style(job.title_style)}
 {cap.style_line(tmpl)}
-Style: Mark,Inter ExtraBold,38,&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,3,0,0,0,1
+Style: Mark,Inter ExtraBold,34,&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,1,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     ev = []
     if job.title and job.title_style != "none":
-        lines = textwrap.wrap(job.title, width=26)[:3]
-        ev.append(f"Dialogue: 1,{_ts(0)},{_ts(duration)},T,,0,0,0,,{{\\pos({W // 2},{title_y})}}"
+        lines = textwrap.wrap(job.title, width=22)[:3]
+        ev.append(f"Dialogue: 1,{_ts(0)},{_ts(duration)},T,,0,0,0,,{{\\pos({cap.CAPTION_X},{title_y})}}"
                   + "\\N".join(_esc(l) for l in lines))
     if words:
-        ev.extend(cap.events(words, tmpl, W // 2, cap_y, clip_end=duration))
+        ev.extend(cap.events(words, tmpl, cap.CAPTION_X, cap_y, clip_end=duration))
     if job.watermark and not is_image(job.watermark):
-        ev.append(f"Dialogue: 4,{_ts(0)},{_ts(duration)},Mark,,0,0,0,,{{\\pos({W - 36},{H - 60})}}{_esc(job.watermark)}")
+        ev.append(f"Dialogue: 4,{_ts(0)},{_ts(duration)},Mark,,0,0,0,,{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1]})}}{_esc(job.watermark)}")
     return head + "\n".join(ev) + "\n"
 
 
@@ -131,13 +131,9 @@ def edit(job: EditJob, log=print) -> Path:
             vid_area = (top, fit_h)
         else:
             vid_area = _video_box(job.layout)
-        title_y = 120 if job.layout in ("full", "split") else max(vid_area[0] - 260, 80)
-        if job.layout == "split":
-            cap_y = H // 2
-        elif job.layout == "full":
-            cap_y = int(H * 0.68)
-        else:
-            cap_y = min(vid_area[0] + vid_area[1] + 140, H - 220)
+        # Everything stays inside the TikTok/Shorts safe zone (see captions.SAFE_TOP)
+        title_y = cap.SAFE_TOP
+        cap_y = H // 2 if job.layout == "split" else cap.CAPTION_Y
 
         ass = tmp / "edit.ass"
         ass.write_text(build_ass(job, dur, cap_y, title_y, words))
@@ -173,14 +169,14 @@ def edit(job: EditJob, log=print) -> Path:
         if job.watermark and is_image(job.watermark):
             inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", job.watermark]
             v += (f"[{idx}:v]scale=200:-1,format=rgba,colorchannelmixer=aa=0.8[wm];"
-                  f"[base][wm]overlay=W-w-30:H-h-40:shortest=1[base2];")
+                  f"[base][wm]overlay=48:1390-h:shortest=1[base2];")
             base = "[base2]"
             idx += 1
         v += f"{base}subtitles=filename='{filter_path(ass)}',format=yuv420p[v]"
         a = f"{a_src}aresample=48000,aformat=channel_layouts=stereo,atrim=0:{dur:.3f}[a]"
         job.out.parent.mkdir(parents=True, exist_ok=True)
         ff([*inputs, "-filter_complex", f"{v};{a}", "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}",
-            "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-r", str(FPS), "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(job.out)])
         log(f"done: {job.out} ({dur:.1f}s, {job.layout})")
         return job.out

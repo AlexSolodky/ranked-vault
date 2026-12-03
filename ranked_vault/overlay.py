@@ -51,17 +51,17 @@ def header(spec: VideoSpec, tmpl: cap.Template | None = None) -> str:
 ScriptType: v4.00+
 PlayResX: {W}
 PlayResY: {H}
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Title,{TITLE_FONT},{title_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,1,0,1,{spec.title_stroke},0,5,40,40,0,1
+Style: Title,{TITLE_FONT},{title_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,1,0,1,{spec.title_stroke},0,5,60,200,0,1
 Style: Num,{NUM_FONT},{num_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,9,0,4,0,0,0,1
 Style: Label,{LABEL_FONT},62,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,7,0,4,0,0,0,1
 {cap.style_line(tmpl or cap.TEMPLATES["bold_white"])}
-Style: Mark,{LABEL_FONT},38,&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,3,0,0,0,1
-Style: Credit,{LABEL_FONT},34,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,3,0,2,40,40,{max((H - L['video_top'] - L['video_h']) // 2 - 20, 12)},1
+Style: Mark,{LABEL_FONT},32,&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,1,0,0,0,1
+Style: Credit,{LABEL_FONT},34,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,3,0,1,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -85,13 +85,13 @@ def segment_ass(spec: VideoSpec, clip: Clip, played_before: set[int], duration: 
 
     # Title, centred in the band above the clip
     lines = textwrap.wrap(spec.title.upper(), width=22 if len(spec.title) > 22 else 30)[:2]
-    add(0, 0, end, "Title", f"{{\\pos({W // 2},{L['title_band'] // 2})}}" + "\\N".join(_esc(l) for l in lines))
+    add(0, 0, end, "Title", f"{{\\pos({cap.CAPTION_X},{cap.SAFE_TOP + 70})}}" + "\\N".join(_esc(l) for l in lines))
 
     # Number column over the clip
     n = len(spec.clips)
     by_rank = {c.rank: c for c in spec.clips}
     x0 = 44
-    y0 = L["video_top"] + 90
+    y0 = cap.SAFE_TOP + 230  # below the title, inside the safe zone
     row = 132 if n <= 5 else max(84, 660 // n)
     for r in range(1, n + 1):
         y = y0 + (r - 1) * row
@@ -110,13 +110,12 @@ def segment_ass(spec: VideoSpec, clip: Clip, played_before: set[int], duration: 
 
     # Captions, lower part of the clip
     if words and spec.captions:
-        cap_y = L["video_top"] + int(L["video_h"] * 0.72)
-        ev.extend(cap.events(words, tmpl, W // 2, cap_y, clip_end=duration))
+        ev.extend(cap.events(words, tmpl, cap.CAPTION_X, cap.CAPTION_Y + 60, clip_end=duration))
 
     if spec.watermark and not spec.watermark.lower().endswith((".png", ".jpg", ".jpeg")):
-        add(4, 0, end, "Mark", f"{{\\pos({W - 36},{L['video_top'] + L['video_h'] - 28})}}" + _esc(spec.watermark))
+        add(4, 0, end, "Mark", f"{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1] + 44})}}" + _esc(spec.watermark))
 
     if clip.credit:
-        add(1, 0, end, "Credit", _esc(f"{clip.credit} on {spec.platform}"))
+        add(1, 0, end, "Credit", f"{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1]})}}" + _esc(f"{clip.credit} on {spec.platform}"))
 
     return header(spec, tmpl) + "\n".join(ev) + "\n"

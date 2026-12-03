@@ -161,7 +161,7 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
         seg = tmp / f"seg_{i}.mp4"
         ff([*inputs, "-filter_complex", f"{v};{a}", "-map", "[v]", "-map", "[a]",
             "-t", f"{seg_dur:.3f}", "-r", str(FPS),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", str(seg)])
         segments.append(seg)
         total += seg_dur

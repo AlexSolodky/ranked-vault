@@ -147,7 +147,7 @@ def punch_in(src: Path, out: Path) -> Path:
     z = f"(1+{ZOOM}*max(0,1-t/{ZOOM_SECONDS}))"
     ff(["-i", str(src), "-filter_complex",
         f"[0:v]scale=w='trunc(iw*{z}/2)*2':h=-2:eval=frame,crop=1080:1920,setsar=1[v]",
-        "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
         "-pix_fmt", "yuv420p", "-c:a", "copy", str(out)])
     return out
 

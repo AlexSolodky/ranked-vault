@@ -78,11 +78,20 @@ def estimate_words(text: str, start: float, duration: float) -> list[Word]:
     return out
 
 
+# TikTok / Shorts safe zone on a 1080x1920 frame: the apps draw their own UI over the top ~15%
+# (status bar, search), the bottom ~25% (username, caption, music) and the right ~15% (buttons).
+SAFE_TOP = 300            # first y for text (title top edge / title centre band)
+CAPTION_Y = 1230          # caption centre, ~64% down
+CAPTION_X = 470           # caption centre, shifted left of the right-side buttons
+MARK_POS = (48, 1390)     # watermark / credit bottom-left anchor, ~72% down
+SAFE_MARGIN_L, SAFE_MARGIN_R = 60, 200
+
+
 def style_line(t: Template, name: str = "Cap") -> str:
     border_style = 3 if t.boxed else 1
     back = t.outline if t.boxed else "&H00000000"
     return (f"Style: {name},{t.font},{t.size},{t.colour},{t.colour},{t.outline},{back},0,0,0,0,"
-            f"100,100,1,0,{border_style},{t.outline_w},0,5,60,60,0,1")
+            f"100,100,1,0,{border_style},{t.outline_w},0,5,{SAFE_MARGIN_L},{SAFE_MARGIN_R},0,1")
 
 
 def _esc(s: str) -> str:
