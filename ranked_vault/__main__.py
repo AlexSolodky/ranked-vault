@@ -1,25 +1,92 @@
-"""Usage: python -m ranked_vault render examples/demo/spec.json -o out/demo.mp4"""
+"""Ranked Vault command line.
+
+  python -m ranked_vault render   videos/x/spec.json -o out/x.mp4      ranking Short (viblo "Ranking")
+  python -m ranked_vault ingest   videos/x/shortlist.json              saved TikTok files -> spec.json
+  python -m ranked_vault edit     clip.mp4 -o out/e.mp4 --layout blurred --title "..."   (Simple Editor)
+  python -m ranked_vault reframe  wide.mp4 -o out/v.mp4                 16:9 -> 9:16 following faces
+  python -m ranked_vault autoclip podcast.mp4 -d out/pod [--picks picks.json]   long video -> Shorts
+  python -m ranked_vault voices                                         list voices, tones, caption styles
+"""
 import argparse
 import sys
 
-from .render import render
-from .spec import load_spec
+from . import captions, tts
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="ranked_vault")
+    p = argparse.ArgumentParser(prog="ranked_vault", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("render", help="render a spec to a 9:16 Short")
+
+    r = sub.add_parser("render", help="render a ranking spec to a 9:16 Short")
     r.add_argument("spec")
     r.add_argument("-o", "--out", default="out/video.mp4")
     r.add_argument("--keep-work", metavar="DIR", help="keep intermediate files in DIR")
     r.add_argument("--no-voice", action="store_true")
+
+    i = sub.add_parser("ingest", help="match saved TikTok downloads to a shortlist, write spec.json")
+    i.add_argument("shortlist")
+    i.add_argument("--downloads", default="~/Downloads")
+    i.add_argument("--since", type=float, default=180, help="only files saved in the last N minutes (0 = any)")
+
+    e = sub.add_parser("edit", help="Simple Editor: layout + title card + captions + watermark")
+    e.add_argument("src")
+    e.add_argument("-o", "--out", default="out/edit.mp4")
+    e.add_argument("--layout", default="blurred", choices=["full", "blurred", "blackbox", "split"])
+    e.add_argument("--split-with", help="bottom clip for --layout split")
+    e.add_argument("--title", default="")
+    e.add_argument("--title-style", default="whitebox", choices=["whitebox", "plain", "blackbox", "none"])
+    e.add_argument("--captions", default="random", help="caption template name or 'random'")
+    e.add_argument("--caption-source", default="clip", choices=["clip", "text", "none"])
+    e.add_argument("--caption-text", default="")
+    e.add_argument("--watermark", default="@RankVault-Daily", help="text or a .png path ('' for none)")
+    e.add_argument("--start", type=float, default=0)
+    e.add_argument("--end", type=float)
+
+    f = sub.add_parser("reframe", help="crop a landscape video to 9:16, following faces")
+    f.add_argument("src")
+    f.add_argument("-o", "--out", default="out/vertical.mp4")
+    f.add_argument("--start", type=float, default=0)
+    f.add_argument("--end", type=float)
+
+    c = sub.add_parser("autoclip", help="long video -> several captioned vertical Shorts")
+    c.add_argument("src")
+    c.add_argument("-d", "--dir", default="out/autoclip")
+    c.add_argument("--picks", help="picks.json [{start,end,title}]; default = top scored candidates")
+    c.add_argument("--top", type=int, default=5)
+    c.add_argument("--captions", default="random")
+    c.add_argument("--whisper", default="base.en", help="Whisper model size")
+
+    sub.add_parser("voices", help="list voices, tones and caption templates")
+
     a = p.parse_args(argv)
     if a.cmd == "render":
+        from .render import render
+        from .spec import load_spec
         spec = load_spec(a.spec)
         if a.no_voice:
             spec.voice = "none"
         render(spec, a.out, workdir=a.keep_work)
+    elif a.cmd == "ingest":
+        from .intake import ingest
+        ingest(a.shortlist, a.downloads, a.since or None)
+    elif a.cmd == "edit":
+        from .editor import EditJob, edit
+        edit(EditJob(src=a.src, out=a.out, layout=a.layout, title=a.title, title_style=a.title_style,
+                     caption_style=a.captions, caption_source=a.caption_source, caption_text=a.caption_text,
+                     watermark=a.watermark, start=a.start, end=a.end, split_with=a.split_with))
+    elif a.cmd == "reframe":
+        from .reframe import reframe
+        reframe(a.src, a.out, a.start, a.end)
+    elif a.cmd == "autoclip":
+        from .autoclip import run
+        outs = run(a.src, a.dir, a.picks, a.top, a.captions, whisper_size=a.whisper)
+        print("\n".join(map(str, outs)))
+    elif a.cmd == "voices":
+        print(f"voice backend: {tts.backend()}")
+        print("voices: " + ", ".join(tts.VOICES))
+        print("tones:  " + ", ".join(f"{k} ({v}x)" for k, v in tts.TONES.items()))
+        print("captions: random, " + ", ".join(captions.TEMPLATES))
 
 
 if __name__ == "__main__":

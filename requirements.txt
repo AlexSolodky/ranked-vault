@@ -1,2 +1,5 @@
-kokoro-onnx>=0.4
+kokoro-onnx>=0.4               # free voiceover
 soundfile
+faster-whisper>=1.0            # word-timed captions + Auto Clipping
+opencv-python-headless>=4.8,<5 # face tracking for Reframe (5.x dropped Haar cascades)
+pytest                         # tests

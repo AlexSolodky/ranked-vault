@@ -38,10 +38,30 @@ A spec is a JSON file: `title`, `hook`, `outro`, `voice` (a Kokoro voice id or `
 `max_clip_seconds`, `background`, `video_height`, `captions`, `order`, and five `clips`, each with `file`, `rank` (1 = best), `label`, `credit`,
 `commentary`, and optional `start`, `end` and `source_url`. See `examples/demo/spec.json`.
 
+## All tools
+
+| Command | What it does (viblo equivalent) |
+|---|---|
+| `render spec.json` | Top-5 ranking Short: title, number column, sliding labels, voiceover, word-highlight captions, credits (Ranking) |
+| `ingest shortlist.json` | Matches clips saved with TikTok's own Save button in ~/Downloads to the shortlist and writes spec.json |
+| `edit clip.mp4 --layout full/blurred/blackbox/split --title ...` | Simple Editor: layouts, 3 title-card styles, captions, text or PNG watermark |
+| `reframe wide.mp4` | 16:9 to 9:16 crop that follows faces (Reframe) |
+| `autoclip long.mp4 -d out/x` | Transcribes, scores 20-60s moments, writes candidates.md, renders the picks as captioned vertical Shorts (Auto Clipping) |
+| `voices` | Lists the 11 voices, 5 tones (energetic, casual, professional, serious, calm) and 7 caption templates |
+
+Spec extras: `caption_style` (`random` rotates templates per video so uploads don't look identical),
+`caption_source` (`voice` or `clip`), `tone`, `watermark`, `order` (`countdown`, `countup`, `shuffle` or a list).
+
+Captions use faster-whisper word timings when installed (model downloads on first use) and fall back
+to estimated timings. Reframe needs `opencv-python-headless` 4.x and falls back to a centre crop.
+
+Run the tests with `python -m pytest -q`.
+
 ## Roadmap
 
 1. Renderer (this) ✅
-2. Review page to approve clips, order and script
-3. Clip scout: scheduled Claude run that shortlists TikTok clips on the project account
-4. YouTube upload on a schedule (YouTube Data API)
-5. Daily analytics loop that feeds winning themes, hooks and post times back into picks
+2. Caption templates, Whisper, Simple Editor, intake, voices, Auto Clipping, Reframe ✅
+3. Review page to approve clips, order and script
+4. Clip scout: scheduled Claude run that shortlists TikTok clips on the project account
+5. YouTube upload on a schedule (YouTube Data API)
+6. Daily analytics loop that feeds winning themes, hooks and post times back into picks
