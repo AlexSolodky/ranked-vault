@@ -11,6 +11,7 @@ compilation.json:
   "watermark": "@Daily-Dose-of-Dogs-AMS",
   "caption_style": "random",
   "max_seconds": 58,                        # trims the last clips to fit (YouTube Shorts / royalty music)
+  "edit_style": "light",                    # "heavy" adds a punch-in zoom and a whoosh on every cut
   "clips": [
     {"file": "clips/a.mp4", "start": 1.0, "end": 7.5, "caption": "he will not forgive this",
      "credit": "@owner", "source_url": "https://www.tiktok.com/@owner/video/123"}
@@ -50,6 +51,7 @@ class Compilation:
     max_seconds: float | None = None
     description: str = ""
     hashtags: list[str] = field(default_factory=list)
+    edit_style: str = "light"
 
 
 def load(path: str | Path) -> Compilation:
@@ -66,7 +68,7 @@ def load(path: str | Path) -> Compilation:
     return Compilation(title=d.get("title", ""), clips=clips, watermark=d.get("watermark", ""),
                        caption_style=d.get("caption_style", "random"), title_style=d.get("title_style", "plain"),
                        max_seconds=d.get("max_seconds"), description=d.get("description", ""),
-                       hashtags=d.get("hashtags", []))
+                       hashtags=d.get("hashtags", []), edit_style=d.get("edit_style", "light"))
 
 
 def plan(comp: Compilation) -> list[tuple[CompClip, float, float]]:
@@ -116,14 +118,62 @@ def render(comp: Compilation, out: str | Path, log=print) -> Path:
             edit(EditJob(src=c.file, out=part, layout=layout, title=comp.title, title_style=comp.title_style,
                          caption_style=style, caption_source="none", watermark=comp.watermark,
                          start=s, end=e, words=words), log=lambda *_: None)
+            if comp.edit_style == "heavy":
+                part = punch_in(part, tmp / f"zoom{i:02d}.mp4")
             parts.append(part)
             log(f"  {i + 1}. {c.credit or c.file.name}: {e - s:.1f}s ({layout}) {c.caption!r}")
         lst = tmp / "parts.txt"
         lst.write_text("".join(f"file '{p}'\n" for p in parts))
         out.parent.mkdir(parents=True, exist_ok=True)
-        ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
+        if comp.edit_style == "heavy":
+            joined = tmp / "joined.mp4"
+            ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+            add_whooshes(joined, out, cuts=_cut_times(segs))
+        else:
+            ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
         out.with_suffix(".txt").write_text(description_text(comp, [c for c, _, _ in segs]))
         log(f"done: {out} ({sum(e - s for _, s, e in segs):.1f}s, {len(segs)} clips)")
         return out
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+ZOOM = 0.10       # punch-in size at the start of each clip (heavy style)
+ZOOM_SECONDS = 0.35
+
+
+def punch_in(src: Path, out: Path) -> Path:
+    """Start the clip zoomed in a little and ease back to normal, for a snappier cut."""
+    z = f"(1+{ZOOM}*max(0,1-t/{ZOOM_SECONDS}))"
+    ff(["-i", str(src), "-filter_complex",
+        f"[0:v]scale=w='trunc(iw*{z}/2)*2':h=-2:eval=frame,crop=1080:1920,setsar=1[v]",
+        "-map", "[v]", "-map", "0:a", "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+        "-pix_fmt", "yuv420p", "-c:a", "copy", str(out)])
+    return out
+
+
+def _cut_times(segs) -> list[float]:
+    t, out = 0.0, []
+    for _, s, e in segs[:-1]:
+        t += e - s
+        out.append(t)
+    return out
+
+
+def add_whooshes(src: Path, out: Path, cuts: list[float]) -> Path:
+    """Mix a short synthesized whoosh (our own sound, no library) under each cut."""
+    if not cuts:
+        ff(["-i", str(src), "-c", "copy", "-movflags", "+faststart", str(out)])
+        return out
+    whoosh = ("anoisesrc=d=0.4:c=pink:r=48000,highpass=f=500,lowpass=f=4000,"
+              "afade=t=in:d=0.18,afade=t=out:st=0.18:d=0.22,volume=0.35,aformat=channel_layouts=stereo")
+    n = len(cuts)
+    chains = [f"{whoosh},asplit={n}" + "".join(f"[w{i}]" for i in range(n))] if n > 1 else [f"{whoosh}[w0]"]
+    for i, c in enumerate(cuts):
+        ms = max(int((c - 0.2) * 1000), 0)
+        chains.append(f"[w{i}]adelay={ms}|{ms}[d{i}]")
+    chains.append("[0:a]" + "".join(f"[d{i}]" for i in range(n)) +
+                  f"amix=inputs={n + 1}:duration=first:normalize=0[a]")
+    ff(["-i", str(src), "-filter_complex", ";".join(chains), "-map", "0:v", "-map", "[a]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)])
+    return out
