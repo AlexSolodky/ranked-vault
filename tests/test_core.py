@@ -103,3 +103,19 @@ def test_autoclip_end_to_end_with_picks(tmp_path):
     outs = autoclip.run(src, folder, folder / "picks.json", log=lambda *_: None)
     assert len(outs) == 1 and probe(outs[0])["height"] == 1920
     assert (folder / "candidates.md").exists()
+
+
+def test_compilation_joins_and_trims(tmp_path):
+    from ranked_vault import compile as comp
+    make_clip(tmp_path / "a.mp4", 3)
+    make_clip(tmp_path / "b.mp4", 3)
+    (tmp_path / "c.json").write_text(json.dumps({
+        "title": "Dogs who chose violence", "watermark": "@dogs", "max_seconds": 5,
+        "clips": [{"file": "a.mp4", "caption": "first one", "credit": "@a"},
+                  {"file": "b.mp4", "start": 0.5, "caption": "second", "credit": "@b"}]}))
+    c = comp.load(tmp_path / "c.json")
+    out = comp.render(c, tmp_path / "out.mp4", log=lambda *_: None)
+    info = probe(out)
+    assert (info["width"], info["height"]) == (1080, 1920)
+    assert 4.5 <= info["duration"] <= 5.6
+    assert "@a" in out.with_suffix(".txt").read_text()

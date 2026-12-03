@@ -5,6 +5,7 @@
   python -m ranked_vault edit     clip.mp4 -o out/e.mp4 --layout blurred --title "..."   (Simple Editor)
   python -m ranked_vault reframe  wide.mp4 -o out/v.mp4                 16:9 -> 9:16 following faces
   python -m ranked_vault autoclip podcast.mp4 -d out/pod [--picks picks.json]   long video -> Shorts
+  python -m ranked_vault compile  videos/x/compilation.json -o out/x.mp4   themed clip compilation
   python -m ranked_vault voices                                         list voices, tones, caption styles
 """
 import argparse
@@ -57,6 +58,10 @@ def main(argv=None):
     c.add_argument("--captions", default="random")
     c.add_argument("--whisper", default="base.en", help="Whisper model size")
 
+    k = sub.add_parser("compile", help="themed compilation: clips + hook title + one caption each")
+    k.add_argument("spec")
+    k.add_argument("-o", "--out", default="out/compilation.mp4")
+
     sub.add_parser("voices", help="list voices, tones and caption templates")
 
     a = p.parse_args(argv)
@@ -82,6 +87,9 @@ def main(argv=None):
         from .autoclip import run
         outs = run(a.src, a.dir, a.picks, a.top, a.captions, whisper_size=a.whisper)
         print("\n".join(map(str, outs)))
+    elif a.cmd == "compile":
+        from .compile import load, render as render_comp
+        render_comp(load(a.spec), a.out)
     elif a.cmd == "voices":
         print(f"voice backend: {tts.backend()}")
         print("voices: " + ", ".join(tts.VOICES))

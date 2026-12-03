@@ -47,6 +47,7 @@ A spec is a JSON file: `title`, `hook`, `outro`, `voice` (a Kokoro voice id or `
 | `edit clip.mp4 --layout full/blurred/blackbox/split --title ...` | Simple Editor: layouts, 3 title-card styles, captions, text or PNG watermark |
 | `reframe wide.mp4` | 16:9 to 9:16 crop that follows faces (Reframe) |
 | `autoclip long.mp4 -d out/x` | Transcribes, scores 20-60s moments, writes candidates.md, renders the picks as captioned vertical Shorts (Auto Clipping) |
+| `compile compilation.json` | Themed compilation (Daily Dose of Dogs): clips joined with hard cuts, one hook title, one short caption per clip, watermark, credits file |
 | `voices` | Lists the 11 voices, 5 tones (energetic, casual, professional, serious, calm) and 7 caption templates |
 
 Spec extras: `caption_style` (`random` rotates templates per video so uploads don't look identical),
