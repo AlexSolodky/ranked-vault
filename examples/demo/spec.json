@@ -1,0 +1,20 @@
+{
+  "title": "Ranking the best dog moments",
+  "hook": "Number one had me crying.",
+  "outro": "Which one was your number one? Tell me in the comments.",
+  "voice": "af_heart",
+  "max_clip_seconds": 7,
+  "platform": "TikTok",
+  "clips": [
+    {"file": "clip1.mp4", "rank": 5, "label": "Zoomies fail", "credit": "@creator_one",
+     "commentary": "Starting strong with pure confidence and zero brakes.", "source_url": ""},
+    {"file": "clip2.mp4", "rank": 4, "label": "Sneaky snack thief", "credit": "@creator_two", "start": 1.0,
+     "commentary": "He thought nobody saw. Everybody saw."},
+    {"file": "clip3.mp4", "rank": 3, "label": "Bath time betrayal", "credit": "@creator_three",
+     "commentary": "That face says he will never forgive this family."},
+    {"file": "clip4.mp4", "rank": 2, "label": "Talking husky", "credit": "@creator_four",
+     "commentary": "Lost the argument to a husky. Again."},
+    {"file": "clip5.mp4", "rank": 1, "label": "Best friend reunion", "credit": "@creator_five",
+     "commentary": "Two years apart and he remembered instantly."}
+  ]
+}
