@@ -16,15 +16,16 @@ from . import captions as cap
 from .spec import Clip, VideoSpec
 
 W, H = 1080, 1920
-TITLE_FONT = "Inter Display Black"
-NUM_FONT = "Inter Display Black"
-LABEL_FONT = "Inter ExtraBold"
+TITLE_FONT = "Archivo Black"   # Viblo default (OFL, assets/fonts)
+NUM_FONT = "Archivo Black"
+LABEL_FONT = "Rubik"           # Viblo default label font
 CAP_FONT = "Inter Display Black"
 
 # ASS colours are &HAABBGGRR
 WHITE = "&H00FFFFFF"
 BLACK = "&H00000000"
-GOLD = "&H0021C2FF"     # #FFC221
+GOLD = "&H0000CCFF"     # #FFCC00, Viblo #1
+SILVER = "&H00E0E0E0"   # Viblo #2+
 YELLOW = "&H0000E5FF"
 
 
@@ -45,8 +46,8 @@ def _esc(text: str) -> str:
 
 def header(spec: VideoSpec, tmpl: cap.Template | None = None) -> str:
     L = layout(spec)
-    title_size = 84 if len(spec.title) <= 30 else 70
-    num_size = 104
+    title_size = 84 if len(spec.title) <= 24 else 66
+    num_size = 140
     return f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -56,9 +57,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Title,{TITLE_FONT},{title_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,1,0,1,{spec.title_stroke},0,5,60,200,0,1
-Style: Num,{NUM_FONT},{num_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,9,0,4,0,0,0,1
-Style: Label,{LABEL_FONT},62,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,7,0,4,0,0,0,1
+Style: Title,{TITLE_FONT},{title_size},{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,{min(spec.title_stroke, 3)},0,5,40,40,0,1
+Style: Num,{NUM_FONT},{num_size},{WHITE},{WHITE},{BLACK},{BLACK},0,0,0,0,100,100,0,0,1,9,4,4,0,0,0,1
+Style: Label,{LABEL_FONT},72,{WHITE},{WHITE},{BLACK},&H00000000,-1,0,0,0,100,100,0,0,1,3,0,4,0,0,0,1
 {cap.style_line(tmpl or cap.TEMPLATES["bold_white"])}
 Style: Mark,{LABEL_FONT},32,&H40FFFFFF,&H40FFFFFF,&H80000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,1,0,0,0,1
 Style: Credit,{LABEL_FONT},34,{WHITE},{WHITE},{BLACK},&H00000000,0,0,0,0,100,100,0,0,1,3,0,1,0,0,0,1
@@ -84,20 +85,21 @@ def segment_ass(spec: VideoSpec, clip: Clip, played_before: set[int], duration: 
         ev.append(f"Dialogue: {layer},{_t(start)},{stop_s},{style},,0,0,0,,{text}")
 
     # Title, centred in the band above the clip
-    lines = textwrap.wrap(spec.title.upper(), width=22 if len(spec.title) > 22 else 30)[:2]
-    add(0, 0, end, "Title", f"{{\\pos({cap.CAPTION_X},{cap.SAFE_TOP + 70})}}" + "\\N".join(_esc(l) for l in lines))
+    # Viblo layout: title centred in the solid band above the clip, sentence case
+    lines = textwrap.wrap(spec.title, width=24 if len(spec.title) <= 48 else 30)[:2]
+    add(0, 0, end, "Title", f"{{\\pos({W // 2},{int(L['video_top'] * 0.40)})}}" + "\\N".join(_esc(l) for l in lines))
 
     # Number column over the clip
     n = len(spec.clips)
     by_rank = {c.rank: c for c in spec.clips}
-    x0 = 44
-    y0 = cap.SAFE_TOP + 230  # below the title, inside the safe zone
-    row = 132 if n <= 5 else max(84, 660 // n)
+    x0 = 50                          # Viblo: column hugs the left edge of the clip
+    y0 = L["video_top"] + 183
+    row = 155 if n <= 5 else max(90, 775 // n)
     for r in range(1, n + 1):
         y = y0 + (r - 1) * row
-        col = GOLD if r == 1 else WHITE
+        col = GOLD if r == 1 else SILVER
         add(2, 0, end, "Num", f"{{\\pos({x0},{y})\\c{col}}}{r}.")
-        lx = x0 + (150 if r < 10 else 200)
+        lx = x0 + (172 if r < 10 else 250)
         label = _esc(by_rank[r].label)
         if not label:
             continue
@@ -115,7 +117,7 @@ def segment_ass(spec: VideoSpec, clip: Clip, played_before: set[int], duration: 
     if spec.watermark and not spec.watermark.lower().endswith((".png", ".jpg", ".jpeg")):
         add(4, 0, end, "Mark", f"{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1] + 44})}}" + _esc(spec.watermark))
 
-    if clip.credit:
+    if clip.credit and spec.extra.get("credit_on_screen", False):  # Viblo shows none; credit goes in the description
         add(1, 0, end, "Credit", f"{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1]})}}" + _esc(f"{clip.credit} on {spec.platform}"))
 
     return header(spec, tmpl) + "\n".join(ev) + "\n"

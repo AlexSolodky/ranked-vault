@@ -77,6 +77,9 @@ def load_spec(path: str | Path) -> VideoSpec:
     ranks = sorted(c.rank for c in clips)
     if ranks != list(range(1, len(clips) + 1)):
         raise ValueError(f"Ranks must be 1..{len(clips)} with no gaps, got {ranks}")
+    for c in clips:  # Viblo-style: the label is the clip's original text when there's no commentary
+        if not c.commentary.strip():
+            c.commentary = c.label
     missing = [c for c in clips if not c.commentary.strip()]
     if missing:
         # Transformative commentary is required on every clip (fair use + YouTube reused-content policy).

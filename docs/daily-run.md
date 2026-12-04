@@ -17,6 +17,7 @@ Accounts (see `/mnt/project-files/queue/accounts.json`):
 ```
 cd ranked-vault && git fetch origin claude/project-thread-ct508g && git checkout claude/project-thread-ct508g
 pip install -q requests yt-dlp rapidocr-onnxruntime
+mkdir -p ~/.fonts && cp assets/fonts/*.ttf ~/.fonts/ && fc-cache -f
 # only for voiceover (V) RankVault videos:
 pip install -q kokoro-onnx soundfile && ./scripts/get_models.sh
 export PYTHONPATH=$PWD
@@ -30,6 +31,25 @@ export PYTHONPATH=$PWD
 - **TikTok: views and followers.** Monetization doesn't matter there; the account becomes a TikTok Shop account
   later. More creative freedom (trends, hooks, formats), but never anything that risks a ban: no
   engagement automation, no unedited reposts, credit creators.
+
+## Quality bar (Alex, Dec 3 evening: the first videos weren't good enough)
+
+What went wrong: clips looked zoomed in (an auto text-crop blew the frame up), the moments weren't funny,
+and they didn't open the way proven videos do. Rules from now on:
+- **Copy what already went viral.** For DDoD, start from a proven compilation (Alex's Liked tab first, then
+  the watch list, highest views first) and keep its opening clips with their original trims, in order.
+  The first clip makes or breaks the video. Add or swap later clips only for ones that are just as strong.
+- **Never zoom or crop into a clip.** 9:16 sources play full frame; other shapes are fitted over a blurred
+  copy. Burned-in creator text stays (Viblo keeps it too). `clean_text` is off by default.
+- **RankVault = Viblo's Video Ranking look**, matched against a real Viblo render
+  (`/mnt/project-files/ranked-vault/viblo-reference/`): dark band with a sentence-case Archivo Black title,
+  clip at 80% height, gold "1." and silver "2.-5." column with Rubik labels, no captions, no on-screen
+  credit (credit goes in the description). Fonts are in `assets/fonts/`: copy them to `~/.fonts` and run
+  `fc-cache -f` during setup.
+- Watch each render as frames before queueing it. If it doesn't look like something that would get posted
+  by the accounts we study, don't queue it.
+- Learn step: for every one of our videos, compare it with the viral video it was modelled on (views,
+  first 2 seconds, pacing, text) and write down why theirs works and what ours lacks.
 
 ## 1. Post
 

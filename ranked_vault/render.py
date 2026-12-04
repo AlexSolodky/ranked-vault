@@ -137,7 +137,9 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
             wm_idx, idx = idx, idx + 1
 
         vh = L["video_h"]
-        ct, cb = textclean.text_crop(clip.file, clip.start, clip.start + clip_len)
+        # Viblo keeps the creator's burned-in text; cropping it out zoomed the clip (Alex, Dec 3)
+        ct, cb = (textclean.text_crop(clip.file, clip.start, clip.start + clip_len)
+                  if spec.extra.get("clean_text", False) else (0.0, 0.0))
         crop = textclean.crop_filter(ct, cb)
         v = (
             f"color=c=0x{bg}:s=1080x1920:r={FPS}:d={seg_dur:.3f}[bg];"

@@ -43,7 +43,7 @@ class EditJob:
     start: float = 0.0
     end: float | None = None
     split_with: Path | None = None   # bottom clip for the split layout
-    clean_text: bool = True          # crop out text burned into the source
+    clean_text: bool = False         # crop out burned-in text (off: cropping zooms the clip; Alex Dec 3)
     words: list[cap.Word] | None = None  # pre-computed caption words (relative to start)
 
     def __post_init__(self):
@@ -152,7 +152,16 @@ def edit(job: EditJob, log=print) -> Path:
         inputs = ["-ss", f"{job.start:.3f}", "-t", f"{dur:.3f}", "-i", str(job.src)]
         idx = 1
         if job.layout == "full":
-            v = f"[0:v]{crop}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1[base];"
+            if abs(sw / max(sh, 1) - W / H) < 0.03:
+                # Already 9:16: show the whole frame, no zoom
+                v = f"[0:v]{crop}fps={FPS},scale={W}:{H},setsar=1[base];"
+            else:
+                # Never crop into the clip: fit it and fill the rest with a blurred copy
+                v = (f"[0:v]{crop}fps={FPS},split[a][b];"
+                     f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=30,"
+                     f"eq=brightness=-0.18[bg];"
+                     f"[b]scale={W}:{H}:force_original_aspect_ratio=decrease,setsar=1[fg];"
+                     f"[bg][fg]overlay=(W-w)/2:(H-h)/2[base];")
         elif job.layout == "blurred":
             v = (f"[0:v]{crop}fps={FPS},split[a][b];"
                  f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=30,"
