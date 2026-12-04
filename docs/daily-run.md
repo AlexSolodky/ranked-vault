@@ -54,7 +54,13 @@ Rules from Alex (project memory has the details):
   Style (Alex, Dec 3, latest): edited compilations only, no music for now (the `"music"` option in
   compile.json stays available but unused). About 1 in 3 uses `"edit_style": "heavy"` for the A/B test.
   Log `edit_style` in the queue JSON so reports can compare.
-- RankVault: top-5 ranking, `python -m ranked_vault render`, every clip gets a commentary line.
+- RankVault: top-5 ranking, `python -m ranked_vault render`. Topics are NOT limited to dogs (Alex, Dec 3):
+  pick from `/mnt/project-files/ranked-vault/categories.md` (100 categories), rotate, and log the category
+  in the queue JSON so reports can rank categories. Source clips from YouTube (`yt-dlp "ytsearch20:..."`)
+  or TikTok, best format, 1080p+ where possible. **E** categories (entertainment/funny): keep the clips'
+  own audio, short labels, `"voice": "none"`. **V** categories (educational/explaining/storytelling):
+  write a script and use the Kokoro voiceover. High-risk (sports leagues, big podcasts, movies): keep
+  under 50s, short clips, commentary labels, and watch for claims in the reports.
 - Never reuse a clip segment already used on the same channel (check `posted.jsonl` and the specs).
 - Captions and titles must read like a person wrote them: lowercase is fine, one specific detail from the
   clip, no "you won't believe", no emoji spam, 3-5 hashtags.
