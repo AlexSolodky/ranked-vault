@@ -246,7 +246,7 @@ def job(jid: str):
 def renders():
     out = []
     for f in sorted((library.home() / "renders").glob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True):
-        rep = f.with_suffix(".json")
+        rep = engine.report_path(f)
         d = json.loads(rep.read_text()) if rep.exists() else {}
         out.append({"file": str(f), "name": (d.get("project") or {}).get("name") or f.stem,
                     "seconds": d.get("seconds"), "updated": f.stat().st_mtime,
