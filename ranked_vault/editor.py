@@ -35,6 +35,7 @@ class EditJob:
     layout: str = "blurred"
     title: str = ""
     title_style: str = "whitebox"
+    title_seconds: float | None = None   # show the title only this long (None = whole clip)
     caption_style: str = "random"
     caption_source: str = "clip"     # clip (Whisper) | text | none
     caption_text: str = ""
@@ -98,7 +99,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = []
     if job.title and job.title_style != "none":
         lines = textwrap.wrap(job.title, width=22)[:3]
-        ev.append(f"Dialogue: 1,{_ts(0)},{_ts(duration)},T,,0,0,0,,{{\\pos({cap.CAPTION_X},{title_y})}}"
+        t_end = min(duration, job.title_seconds) if job.title_seconds else duration
+        ev.append(f"Dialogue: 1,{_ts(0)},{_ts(t_end)},T,,0,0,0,,{{\\fad(0,250)}}{{\\pos({cap.CAPTION_X},{title_y})}}"
                   + "\\N".join(_esc(l) for l in lines))
     if words:
         ev.extend(cap.events(words, tmpl, cap.CAPTION_X, cap_y, clip_end=duration))

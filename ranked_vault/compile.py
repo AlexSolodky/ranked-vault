@@ -50,6 +50,7 @@ class Compilation:
     watermark: str = ""
     caption_style: str = "random"
     title_style: str = "plain"
+    title_seconds: float | None = 2.5   # hook title on the first clip only (None = on every clip)
     max_seconds: float | None = None
     description: str = ""
     hashtags: list[str] = field(default_factory=list)
@@ -70,6 +71,7 @@ def load(path: str | Path) -> Compilation:
         raise ValueError("a compilation needs at least one clip")
     return Compilation(title=d.get("title", ""), clips=clips, watermark=d.get("watermark", ""),
                        caption_style=d.get("caption_style", "random"), title_style=d.get("title_style", "plain"),
+                       title_seconds=d.get("title_seconds", 2.5),
                        max_seconds=d.get("max_seconds"), description=d.get("description", ""),
                        hashtags=d.get("hashtags", []), edit_style=d.get("edit_style", "light"),
                        music=d.get("music"))
@@ -121,7 +123,9 @@ def render(comp: Compilation, out: str | Path, log=print) -> Path:
             part = tmp / f"part{i:02d}.mp4"
             words = cap.estimate_words(c.caption, 0.25, min(e - s - 0.4, 2.2 + 0.35 * len(c.caption.split())))\
                 if c.caption and comp.edit_style != "music" else []
-            edit(EditJob(src=c.file, out=part, layout=layout, title=comp.title, title_style=comp.title_style,
+            show_title = comp.title_seconds is None or i == 0
+            edit(EditJob(src=c.file, out=part, layout=layout, title=comp.title if show_title else "",
+                         title_style=comp.title_style, title_seconds=comp.title_seconds,
                          caption_style=style, caption_source="none", watermark=comp.watermark,
                          start=s, end=e, words=words), log=lambda *_: None)
             if comp.edit_style == "heavy":

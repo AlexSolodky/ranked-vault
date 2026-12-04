@@ -54,7 +54,9 @@ Rules from Alex (project memory has the details):
   Open with the same first one or two clips, in the same order, as the proven source compilation (Alex's rule);
   the rest can come from other sources or be reordered. Our hook, captions and trims always go on top.
   Style (Alex, Dec 3, latest): edited compilations only, no music for now (the `"music"` option in
-  compile.json stays available but unused). About 1 in 3 uses `"edit_style": "heavy"` for the A/B test.
+  compile.json stays available but unused). Edit-style A/B test: rotate `light`, `heavy` (punch-in + whoosh) and `tight` (hard cuts, every clip
+  trimmed to start on the action and end right after the payoff, 3-5s each, like the top compilations in
+  Alex's TikTok likes). The hook title shows only for the first 2.5s (`title_seconds`).
   Log `edit_style` in the queue JSON so reports can compare.
 - RankVault: top-5 ranking, `python -m ranked_vault render`. Topics are NOT limited to dogs (Alex, Dec 3):
   pick from `/mnt/project-files/ranked-vault/categories.md` (100 categories), rotate, and log the category
