@@ -54,6 +54,17 @@ and they didn't open the way proven videos do. Rules from now on:
 - Learn step: for every one of our videos, compare it with the viral video it was modelled on (views,
   first 2 seconds, pacing, text) and write down why theirs works and what ours lacks.
 
+## Platform formats (Alex, Dec 3 night; research in /mnt/project-files/reports/top-accounts-monetization.md)
+
+- **TikTok (after warm-up): copy @blakecore.0**, Alex's model account (35.6K followers from 12 videos, top video 12.4M).
+  45-55s, 8-9 full-frame dog clips of about 5s, each separated by a 0.67s black card with tiny white text ("Lovely Puppy 😂").
+  No hook title, the source captions stay, and the caption is one short line with an emoji. Goal: go viral, 10-50K followers, then Alex
+  turns the account into their personal one.
+- **YouTube: make money from views and engagement, within the monetization rules.** The animal channels that earn
+  (Ginger Cat ~$18K a month, Petflix ~$5K, PetsFun ~$2K) earn from **long-form compilations**. Shorts barely pay.
+  Plan: Shorts as the funnel, plus one long video a week per channel (DDoD 10-15 minute "funniest dogs" compilation,
+  RankVault 8-12 minute top-10 ranking). Proposed to Alex Dec 3; confirm before the first long-form upload.
+
 ## 1. Post
 
 ```
