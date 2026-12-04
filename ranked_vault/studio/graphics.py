@@ -61,10 +61,22 @@ def hex_rgba(c: str, alpha: int = 255) -> tuple[int, int, int, int]:
 
 # --------------------------------------------------------------------------- emoji
 
+_EMOJI_RE = re.compile("(?:[\U0001F300-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u231A-\u23FF]"
+                       "[\uFE0F\U0001F3FB-\U0001F3FF]*(?:\u200D[\U0001F300-\U0001FAFF\u2600-\u27BF][\uFE0F]*)*)")
+
 def _split_emoji(text: str) -> list[tuple[str, bool]]:
     """[(chunk, is_emoji)]"""
     if not _emoji:
-        return [(text, False)]
+        # fallback without the emoji package: common emoji blocks (+ variation selectors / ZWJ joins)
+        out, pos = [], 0
+        for m in _EMOJI_RE.finditer(text):
+            if m.start() > pos:
+                out.append((text[pos:m.start()], False))
+            out.append((m.group(0), True))
+            pos = m.end()
+        if pos < len(text):
+            out.append((text[pos:], False))
+        return out or [(text, False)]
     out, pos = [], 0
     for e in _emoji.emoji_list(text):
         if e["match_start"] > pos:

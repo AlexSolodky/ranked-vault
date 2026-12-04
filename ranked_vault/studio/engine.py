@@ -339,6 +339,11 @@ def render_segment(p: Project, look: dict, segs: list[Seg], i: int, out: Path, t
 
 # --------------------------------------------------------------------------- entry points
 
+def report_path(video: Path) -> Path:
+    """Render report next to the video. Never `<name>.json`: that is where projects live."""
+    return Path(video).with_name(Path(video).stem + ".report.json")
+
+
 def render(p: Project, out_path: str | Path, log: Log = _noop, fast: bool = False,
            keep: str | Path | None = None) -> dict:
     """Render the whole project. Returns a report dict (also written next to the video as .json)."""
@@ -368,7 +373,7 @@ def render(p: Project, out_path: str | Path, log: Log = _noop, fast: bool = Fals
         report = {"video": str(out_path), "seconds": round(sum(s.dur for s in segs), 2), "clips": notes,
                   "project": p.to_json()}
         out_path.with_suffix(".txt").write_text(description_text(p))
-        out_path.with_suffix(".json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
+        report_path(out_path).write_text(json.dumps(report, indent=1, ensure_ascii=False))
         log(f"done: {report['seconds']}s", 1.0)
         return report
     finally:

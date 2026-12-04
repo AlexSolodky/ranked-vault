@@ -210,6 +210,8 @@ class Project:
 
     @classmethod
     def from_json(cls, d: dict, base: Path | None = None) -> "Project":
+        if "project" in d and "video" in d:      # a render report: recover the project inside it
+            d = d["project"]
         d = dict(d)
         clips = []
         for i, c in enumerate(d.pop("clips", []) or []):
