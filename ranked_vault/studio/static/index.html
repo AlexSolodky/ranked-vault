@@ -217,6 +217,10 @@ async function editor(id){
       ${T?`<label>Playback order</label><select id="order">
           <option value="countdown">Countdown (last rank first, #1 at the end)</option>
           <option value="countup">Count up (#1 first)</option><option value="list">As listed</option></select>`:''}
+      <div class="row"><div><label>Format</label><select id="canvas"><option value="9:16">Short / TikTok (9:16)</option><option value="16:9">Long-form YouTube (16:9)</option></select></div></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:12px;color:var(--text)"><input type="checkbox" id="cardon" style="width:auto"> Black text card between clips</label>
+      <div class="row" id="cardrow"><div><input id="cardtext" placeholder="Lovely Puppy 😂"></div><div style="max-width:90px"><input id="cardsec" type="number" step="0.05" placeholder="0.67"></div></div>
+      <div class="hint">Like @blakecore.0: a short black card with one line between clips. Each clip can override its card text.</div>
       <div class="row"><div><label>Watermark</label><input id="wm" value="${esc(P.watermark)}" placeholder="@YourChannel"></div>
       <div style="max-width:110px"><label>Max seconds</label><input id="maxs" type="number" value="${P.max_seconds??''}"></div></div>
       <details><summary>Fine-tune the look</summary>
@@ -259,6 +263,12 @@ async function editor(id){
   $$('.look').forEach(l=>l.onclick=()=>{P.preset=l.dataset.k;$$('.look').forEach(x=>x.classList.toggle('on',x===l));fillLook();changed()});
   if(T){$('#order').value=P.order;$('#order').onchange=e=>{P.order=e.target.value;sel=0;renderClips();changed()}}
   $('#wm').oninput=e=>{P.watermark=e.target.value;changed()};
+  $('#canvas').value=P.canvas||'9:16'; $('#canvas').onchange=e=>{P.canvas=e.target.value;$('#phone').style.aspectRatio=P.canvas==='16:9'?'16/9':'9/16';$('#phone').style.maxWidth=P.canvas==='16:9'?'100%':'360px';changed()};
+  $('#phone').style.aspectRatio=(P.canvas==='16:9')?'16/9':'9/16'; if(P.canvas==='16:9') $('#phone').style.maxWidth='100%';
+  P.cards=P.cards||{}; $('#cardon').checked=!!P.cards.enabled; $('#cardtext').value=P.cards.text||''; $('#cardsec').value=P.cards.seconds||'';
+  $('#cardon').onchange=e=>{P.cards.enabled=e.target.checked;changed(false);renderClips()};
+  $('#cardtext').oninput=e=>{P.cards.text=e.target.value;changed(false)};
+  $('#cardsec').oninput=e=>{P.cards.seconds=e.target.value?+e.target.value:undefined;changed(false)};
   $('#maxs').oninput=e=>{P.max_seconds=e.target.value?+e.target.value:null;changed(false)};
   const bind=(id,key,num)=>{const el=$('#'+id); if(!el)return; el.onchange=el.oninput=e=>setStyle(key,num?(e.target.value===''?'':+e.target.value):e.target.value)};
   bind('hl','highlight');bind('hl2','highlight2');bind('tsize','title_size',1);bind('ty','title_y',1);bind('lsize','label_size',1);
@@ -287,6 +297,7 @@ function clipCard(c,i){
        <div class="meta"><b style="color:var(--text)">${esc(c.credit||m.creator||'')}</b> ${m.views?`· ${fmt(m.views)} views`:''} ${m.engagement?`· ${fmt(m.engagement)} likes+comments+shares`:''}<br>${m.width?`${m.box?m.box.w+'×'+m.box.h:''} picture · ${m.duration}s`:''} ${q}</div>
        <div class="tools"><button class="small ghost up">↑</button><button class="small ghost dn">↓</button><button class="small ghost del">✕</button></div></div>
      ${T?`<label>Label (the punchline, one emoji is plenty)</label><input class="lab" value="${esc(c.label)}" placeholder="Get tf outta here 😜">`:''}
+     ${P.cards&&P.cards.enabled?`<label>Card before this clip (blank = the project's card text)</label><input class="card" value="${esc(c.card??'')}" placeholder="${esc(P.cards.text||'')}">`:''}
      <label>Caption on the clip (optional)</label><input class="cap" value="${esc(c.caption)}" placeholder="${T?'':'he really thought he was slick'}">
      <div class="trim" style="margin-top:6px">
        <div><label>Start (s)</label><input class="st" type="number" step="0.1" value="${c.start??0}"></div>
@@ -307,6 +318,7 @@ function renderClips(){
     const on=(cls,fn,ev='input')=>{const x=$(cls,el); if(x) x.addEventListener(ev,fn)};
     on('.lab',e=>{c.label=e.target.value;changed()});
     on('.cap',e=>{c.caption=e.target.value;changed()});
+    on('.card',e=>{c.card=e.target.value===''?null:e.target.value;changed(false)});
     on('.st',e=>{c.start=+e.target.value||0;changed()});
     on('.en',e=>{c.end=e.target.value===''?null:+e.target.value;changed()});
     on('.vol',e=>{c.volume=+e.target.value||1;changed(false)});
@@ -326,7 +338,7 @@ function renum(){ if(P.template!=='ranking') return; } // ranks stay attached to
 function addClip(m){
   const used=new Set(P.clips.map(c=>c.rank)); let r=1; while(used.has(r)) r++;
   const firstShot=(m.shots&&m.shots.length>1)?m.shots[0]:null;
-  P.clips.push({file:m.file,url:m.url||'',credit:m.creator||'',rank:r,label:'',caption:'',start:firstShot?firstShot[0]:0,end:firstShot?firstShot[1]:null,volume:1,fit:'auto',focus:null,crop:null});
+  P.clips.push({card:null,file:m.file,url:m.url||'',credit:m.creator||'',rank:r,label:'',caption:'',start:firstShot?firstShot[0]:0,end:firstShot?firstShot[1]:null,volume:1,fit:'auto',focus:null,crop:null});
 }
 async function refreshLib(){LIB=await api('/api/library')}
 async function importLinks(){

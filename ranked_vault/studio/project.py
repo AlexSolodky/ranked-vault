@@ -141,6 +141,13 @@ COMP_PRESETS: dict[str, dict] = {
     },
 }
 
+# Long-form YouTube (1920x1080): the clip fills the frame height; vertical clips sit over a blurred fill.
+LANDSCAPE = {
+    "layout": "blur", "box_top": 0, "box_height": 1080, "valign": "center",
+    "title_y": 90, "title_size": 60, "col_x": 60, "col_top": 230, "col_bottom": 880, "num_size": 0,
+    "label_size": 40, "caption_y": 930, "caption_size": 48, "watermark_y": 1040, "card_size": 84,
+}
+
 NUM_COLORS = {
     # (top, bottom) gradient per rank; the last entry repeats for lower ranks
     "medal": [("#FFE66B", "#F0A400"), ("#FFFFFF", "#9AA1A8"), ("#F0904A", "#8A3A10"), ("#FFFFFF", "#FFFFFF")],
@@ -164,6 +171,7 @@ class ClipRef:
     crop: dict | None = None        # {"x","y","w","h"} in source pixels; None = auto-detect
     focus: float | None = None      # when a tall clip is trimmed top/bottom: 0 keeps the top, 1 the bottom;
                                     # None = auto (hide the source's burned-in text if the trim allows, else 0.42)
+    card: str | None = None         # text of the black card shown before this clip (None = the project's text)
     fit: str = "auto"               # auto | fill (fill the box, may trim top/bottom) | fit (whole picture)
     credit: str = ""
     url: str = ""
@@ -186,12 +194,19 @@ class Project:
     created: float = 0.0
     updated: float = 0.0
     notes: str = ""
+    canvas: str = "9:16"            # 9:16 (Shorts/TikTok, 1080x1920) or 16:9 (long-form YouTube, 1920x1080)
+    cards: dict = field(default_factory=dict)   # {"enabled", "text", "seconds" (0.67), "font", "size", "color", "background", "before_first"}
 
     # ------------------------------------------------------------------ helpers
     def look(self) -> dict:
         base = (PRESETS if self.template == "ranking" else COMP_PRESETS)
         preset = base.get(self.preset) or next(iter(base.values()))
         out = copy.deepcopy(preset)
+        if self.canvas == "16:9":
+            out.update(LANDSCAPE)
+            out["canvas_w"], out["canvas_h"] = 1920, 1080
+        else:
+            out["canvas_w"], out["canvas_h"] = 1080, 1920
         out.update({k: v for k, v in (self.style or {}).items() if v is not None and v != ""})
         return out
 

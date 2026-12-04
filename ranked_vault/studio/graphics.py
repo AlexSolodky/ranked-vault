@@ -38,6 +38,7 @@ FONTS = {
     "Anton": "Anton.ttf",
     "Inter SemiBold": "Inter-SemiBold.ttf",
     "Inter Bold": "Inter-Bold.ttf",
+    "Tinos Bold": "Tinos-Bold.ttf",
 }
 
 
@@ -288,5 +289,5 @@ def place(canvas: Image.Image, layer: Image.Image, cx: int, cy: int, anchor: str
     return x, y
 
 
-def blank() -> Image.Image:
-    return Image.new("RGBA", (W, H), (0, 0, 0, 0))
+def blank(w: int = W, h: int = H) -> Image.Image:
+    return Image.new("RGBA", (w, h), (0, 0, 0, 0))
