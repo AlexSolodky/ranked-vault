@@ -42,7 +42,13 @@ Rules from Alex (project memory has the details):
 - DDoD: about a 45-60s themed compilation, 8-10 clips, no voiceover, `python -m ranked_vault compile`.
   Open with the same first one or two clips, in the same order, as the proven source compilation (Alex's rule);
   the rest can come from other sources or be reordered. Our hook, captions and trims always go on top.
-  Make about 1 in 3 with `"edit_style": "heavy"` for the A/B test.
+  Mix of styles (Alex, Dec 3): about 1 in 5 is a plain @cute.dogs222-style compilation,
+  `"edit_style": "music"` with a credited `"music"` track from `daily-dose-of-dogs/music/` (Kevin MacLeod,
+  CC BY 4.0, credit goes in the description automatically) and no per-clip captions. Keep these under 60s:
+  YouTube blocks monetization on Shorts over a minute with claimed audio. Of the rest, about 1 in 3 is
+  `"edit_style": "heavy"` for the A/B test. Music test (Alex, Dec 3): about half of the light-edit videos
+  also get a `"music"` bed, so reports can tell whether background music helps or hurts. Log `edit_style`
+  and `"music": true/false` in the queue JSON so reports can compare.
 - RankVault: top-5 ranking, `python -m ranked_vault render`, every clip gets a commentary line.
 - Never reuse a clip segment already used on the same channel (check `posted.jsonl` and the specs).
 - Captions and titles must read like a person wrote them: lowercase is fine, one specific detail from the

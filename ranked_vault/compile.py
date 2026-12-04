@@ -11,7 +11,9 @@ compilation.json:
   "watermark": "@Daily-Dose-of-Dogs-AMS",
   "caption_style": "random",
   "max_seconds": 58,                        # trims the last clips to fit (YouTube Shorts / royalty music)
-  "edit_style": "light",                    # "heavy" adds a punch-in zoom and a whoosh on every cut
+  "edit_style": "light",                    # "heavy" adds a punch-in zoom and a whoosh on every cut;
+                                            # "music" = plain compilation with a music bed, no per-clip captions
+  "music": {"file": "music/Carefree.mp3", "credit": "Carefree by Kevin MacLeod (incompetech.com), CC BY 4.0"},
   "clips": [
     {"file": "clips/a.mp4", "start": 1.0, "end": 7.5, "caption": "he will not forgive this",
      "credit": "@owner", "source_url": "https://www.tiktok.com/@owner/video/123"}
@@ -52,6 +54,7 @@ class Compilation:
     description: str = ""
     hashtags: list[str] = field(default_factory=list)
     edit_style: str = "light"
+    music: dict | None = None   # {"file", "credit", "volume" (music, default 0.5), "clip_volume" (default 0.7)}
 
 
 def load(path: str | Path) -> Compilation:
@@ -68,7 +71,8 @@ def load(path: str | Path) -> Compilation:
     return Compilation(title=d.get("title", ""), clips=clips, watermark=d.get("watermark", ""),
                        caption_style=d.get("caption_style", "random"), title_style=d.get("title_style", "plain"),
                        max_seconds=d.get("max_seconds"), description=d.get("description", ""),
-                       hashtags=d.get("hashtags", []), edit_style=d.get("edit_style", "light"))
+                       hashtags=d.get("hashtags", []), edit_style=d.get("edit_style", "light"),
+                       music=d.get("music"))
 
 
 def plan(comp: Compilation) -> list[tuple[CompClip, float, float]]:
@@ -96,6 +100,8 @@ def description_text(comp: Compilation, used: list[CompClip]) -> str:
     for c in used:
         if c.credit:
             lines.append(f"{c.credit} {c.source_url}".strip())
+    if comp.music and comp.music.get("credit"):
+        lines += ["", f"Music: {comp.music['credit']}"]
     if comp.hashtags:
         lines += ["", " ".join(comp.hashtags)]
     return "\n".join(lines) + "\n"
@@ -114,7 +120,7 @@ def render(comp: Compilation, out: str | Path, log=print) -> Path:
             layout = "full" if h / w >= 1.6 else "blurred"
             part = tmp / f"part{i:02d}.mp4"
             words = cap.estimate_words(c.caption, 0.25, min(e - s - 0.4, 2.2 + 0.35 * len(c.caption.split())))\
-                if c.caption else []
+                if c.caption and comp.edit_style != "music" else []
             edit(EditJob(src=c.file, out=part, layout=layout, title=comp.title, title_style=comp.title_style,
                          caption_style=style, caption_source="none", watermark=comp.watermark,
                          start=s, end=e, words=words), log=lambda *_: None)
@@ -129,6 +135,10 @@ def render(comp: Compilation, out: str | Path, log=print) -> Path:
             joined = tmp / "joined.mp4"
             ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
             add_whooshes(joined, out, cuts=_cut_times(segs))
+        elif comp.music:
+            joined = tmp / "joined.mp4"
+            ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(joined)])
+            add_music(joined, out, comp.music)
         else:
             ff(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out)])
         out.with_suffix(".txt").write_text(description_text(comp, [c for c, _, _ in segs]))
@@ -157,6 +167,20 @@ def _cut_times(segs) -> list[float]:
     for _, s, e in segs[:-1]:
         t += e - s
         out.append(t)
+    return out
+
+
+def add_music(src: Path, out: Path, music: dict) -> Path:
+    """Lay a licensed music track under the clips' own sound, fading out at the end."""
+    dur = probe(src)["duration"]
+    mv, cv = float(music.get("volume", 0.5)), float(music.get("clip_volume", 0.7))
+    fade = max(dur - 1.5, 0)
+    ff(["-i", str(src), "-stream_loop", "-1", "-i", str(music["file"]), "-filter_complex",
+        f"[0:a]volume={cv}[c];[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{dur:.3f},"
+        f"volume={mv},afade=t=in:d=0.5,afade=t=out:st={fade:.3f}:d=1.5[m];"
+        f"[c][m]amix=inputs=2:duration=first:normalize=0[a]",
+        "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
+        "-movflags", "+faststart", str(out)])
     return out
 
 
