@@ -40,7 +40,7 @@ Rules from Alex (project memory has the details):
 - Quality: `python -m ranked_vault check --source clip.mp4` must pass (1080 wide and sharp). Skip 720p
   sources even if the clip is great.
 - DDoD: about a 45-60s themed compilation, 8-10 clips, no voiceover, `python -m ranked_vault compile`.
-  Open with the same first two clips, in the same order, as the proven source compilation (Alex's rule);
+  Open with the same first one or two clips, in the same order, as the proven source compilation (Alex's rule);
   the rest can come from other sources or be reordered. Our hook, captions and trims always go on top.
   Make about 1 in 3 with `"edit_style": "heavy"` for the A/B test.
 - RankVault: top-5 ranking, `python -m ranked_vault render`, every clip gets a commentary line.
