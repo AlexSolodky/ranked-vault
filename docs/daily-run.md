@@ -57,9 +57,11 @@ Rules from Alex (project memory has the details):
   compile.json stays available but unused). Edit-style A/B test: rotate `light`, `heavy` (punch-in + whoosh) and `tight` (hard cuts, every clip
   trimmed to start on the action and end right after the payoff, 3-5s each, like the top compilations in
   Alex's TikTok likes). The hook title shows only for the first 2.5s (`title_seconds`).
-  Log `edit_style` in the queue JSON so reports can compare.
+  Log `edit_style` in the queue JSON so reports can compare. Alex (Dec 3): don't settle on one method yet.
+  Also vary hook wording, video length (25-60s), clip count, theme type (reactions, fails, puppies,
+  breeds, owner POV) and the opening clip, and log each choice so the reports can pick winners.
 - RankVault: top-5 ranking, `python -m ranked_vault render`. Topics are NOT limited to dogs (Alex, Dec 3):
-  pick from `/mnt/project-files/ranked-vault/categories.md` (100 categories), rotate, and log the category
+  pick from `/mnt/project-files/ranked-vault/categories.md` (Alex's picks 101-107 first, then the rest), rotate, and log the category
   in the queue JSON so reports can rank categories. Source clips from YouTube (`yt-dlp "ytsearch20:..."`)
   or TikTok, best format, 1080p+ where possible. **E** categories (entertainment/funny): keep the clips'
   own audio, short labels, `"voice": "none"`. **V** categories (educational/explaining/storytelling):
