@@ -56,6 +56,9 @@ Write the video to `queue/<account>/NNNN-slug.mp4` and the metadata next to it a
 ## 2b. Scout clips (first run of the day, at least 20 minutes)
 
 Alex (Dec 3): spend at least 20 minutes a day going through proven compilations and pulling clips.
+- Watch list (also followed on the DDoD TikTok by Alex): @cute.dogs222, @funnycatoftiktok6, @doggyvibe2,
+  @the_zignsug_show, @ducktollerbrothers, @christine.lynch32, @adrian_peru, @geo__harris1202.
+  Check every new post from them; add new dog compilation accounts you find to this list.
 - Only compilations with 500K+ likes + comments + shares; download them in full (best format) into
   `daily-dose-of-dogs/clips/`.
 - Prioritise the first few clips of each compilation: creators put their strongest moments first.
