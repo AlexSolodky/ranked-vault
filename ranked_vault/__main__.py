@@ -111,6 +111,10 @@ def main(argv=None):
             rep = engine.render(pr, a.out, log=lambda m, f=0: print(f"[{int(f * 100):3d}%] {m}"), fast=a.fast)
             for c in rep["clips"]:
                 print(f"  #{c['rank']} {c['dur']}s {c['placement']}")
+            if rep.get("warnings"):
+                for w in rep["warnings"]:
+                    print("WARNING:", w)
+                sys.exit(2)
         return
     if a.cmd == "render":
         from .render import render

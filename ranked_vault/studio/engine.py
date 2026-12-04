@@ -56,15 +56,20 @@ def plan(p: Project, crops: dict | None = None, auto_text: bool = True) -> list[
         else:
             box = content_box(c.file, start, end)     # cached on disk
         segs.append(Seg(c, start, dur, box, i, info.duration))
+    # cards between clips count toward the cap too
+    cards = p.cards or {}
+    card_total = (float(cards.get("seconds", 0.67)) * (len(segs) - (0 if cards.get("before_first") else 1))
+                  if cards.get("enabled") and segs else 0.0)
+    cap = (p.max_seconds - card_total) if p.max_seconds else None
     total = sum(s.dur for s in segs)
-    if p.max_seconds and total > p.max_seconds:
+    if cap and total > cap:
         if p.template == "ranking":
             # every rank must stay: shorten each clip by the same share, never below 2s
-            k = p.max_seconds / total
+            k = cap / total
             for s in segs:
                 s.dur = max(2.0, round(s.dur * k, 2))
         else:
-            left, kept = p.max_seconds, []
+            left, kept = cap, []
             for s in segs:
                 if left < 1.5:
                     break
@@ -425,6 +430,13 @@ def render(p: Project, out_path: str | Path, log: Log = _noop, fast: bool = Fals
                     "-movflags", "+faststart", str(out_path)])
         report = {"video": str(out_path), "seconds": round(sum(s.dur for s in segs) + card_secs, 2), "clips": notes,
                   "project": p.to_json()}
+        warnings = []
+        if look["canvas_h"] > look["canvas_w"] and report["seconds"] > 58.05:
+            warnings.append(f"vertical video is {report['seconds']}s: over 58s, YouTube blocks Shorts with claimed "
+                            f"clips past 60s. Set max_seconds to 58 or trim clips.")
+        report["warnings"] = warnings
+        for w in warnings:
+            log("WARNING: " + w, 0.99)
         out_path.with_suffix(".txt").write_text(description_text(p))
         report_path(out_path).write_text(json.dumps(report, indent=1, ensure_ascii=False))
         log(f"done: {report['seconds']}s", 1.0)

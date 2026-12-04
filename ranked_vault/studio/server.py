@@ -181,7 +181,7 @@ async def create(req: Request):
     p = Project(name=body.get("name") or ("New ranking" if template == "ranking" else "New compilation"),
                 template=template, preset=body.get("preset") or ("blur" if template == "ranking" else "native"),
                 title=body.get("title", ""), watermark=body.get("watermark", ""),
-                max_seconds=body.get("max_seconds", 59 if template == "ranking" else 58),
+                max_seconds=body.get("max_seconds", 58),
                 canvas=body.get("canvas", "9:16"))
     pid = new_id(p.name)
     p.id = pid

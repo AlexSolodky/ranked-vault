@@ -8,7 +8,7 @@
   "style": {...},                        # optional overrides of the preset (any key in PRESETS)
   "order": "countdown",                  # ranking: countdown | countup | list (play in clip order)
   "watermark": "@RankVault-Daily",
-  "max_seconds": 59,
+  "max_seconds": 58,                    # Shorts over 60s with claimed clips get blocked; null = no cap (long-form)
   "clips": [
     {"file": "library/clips/x.mp4", "url": "https://www.tiktok.com/...", "start": 0, "end": 6.5,
      "rank": 1, "label": "Get tf outta here 😜", "caption": "", "volume": 1.0,
@@ -172,7 +172,7 @@ class ClipRef:
     focus: float | None = None      # when a tall clip is trimmed top/bottom: 0 keeps the top, 1 the bottom;
                                     # None = auto (hide the source's burned-in text if the trim allows, else 0.42)
     card: str | None = None         # text of the black card shown before this clip (None = the project's text)
-    fit: str = "auto"               # auto | fill (fill the box, may trim top/bottom) | fit (whole picture)
+    fit: str = "fit"                # fit (whole picture, never trimmed) | auto (may fill the box, trimming up to 30% top/bottom)
     credit: str = ""
     url: str = ""
 
@@ -186,7 +186,7 @@ class Project:
     style: dict = field(default_factory=dict)
     order: str = "countdown"
     watermark: str = ""
-    max_seconds: float | None = 59.0
+    max_seconds: float | None = 58.0
     clips: list[ClipRef] = field(default_factory=list)
     description: str = ""
     hashtags: list[str] = field(default_factory=list)

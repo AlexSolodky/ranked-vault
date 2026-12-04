@@ -305,7 +305,7 @@ function clipCard(c,i){
        <div><label>Volume</label><input class="vol" type="number" step="0.1" value="${c.volume??1}"></div></div>
      ${shots}
      <details><summary>Picture placement</summary>
-       <div class="row"><div><label>Fit</label><select class="fit"><option value="auto">Auto (full width)</option><option value="fit">Whole picture (no trim)</option></select></div>
+       <div class="row"><div><label>Fit</label><select class="fit"><option value="fit">Whole picture (no trim)</option><option value="auto">Fill the area (may trim top/bottom)</option></select></div>
        <div><label>Keep (when trimmed)</label><select class="focus"><option value="">Auto (hide source text)</option><option value="0">Top</option><option value="0.42">Middle</option><option value="1">Bottom</option></select></div></div>
        <div class="hint">The sides are never cropped. Auto finds the real picture inside bars or blurred padding${m.box?` (found ${m.box.w}×${m.box.h} at y=${m.box.y})`:''}.</div>
      </details>
@@ -323,7 +323,7 @@ function renderClips(){
     on('.en',e=>{c.end=e.target.value===''?null:+e.target.value;changed()});
     on('.vol',e=>{c.volume=+e.target.value||1;changed(false)});
     on('.rk',e=>{const r=+e.target.value, other=P.clips.find(x=>x!==c&&x.rank===r); if(other) other.rank=c.rank; c.rank=r; renderClips(); changed()},'change');
-    const fit=$('.fit',el); fit.value=c.fit||'auto'; fit.onchange=e=>{c.fit=e.target.value;changed()};
+    const fit=$('.fit',el); fit.value=c.fit||'fit'; fit.onchange=e=>{c.fit=e.target.value;changed()};
     const fo=$('.focus',el); fo.value=c.focus==null?'':String(c.focus); fo.onchange=e=>{c.focus=e.target.value===''?null:+e.target.value;changed()};
     $('.up',el).onclick=()=>{if(i>0){[P.clips[i-1],P.clips[i]]=[P.clips[i],P.clips[i-1]];renum();renderClips();changed()}};
     $('.dn',el).onclick=()=>{if(i<P.clips.length-1){[P.clips[i+1],P.clips[i]]=[P.clips[i],P.clips[i+1]];renum();renderClips();changed()}};
@@ -338,7 +338,7 @@ function renum(){ if(P.template!=='ranking') return; } // ranks stay attached to
 function addClip(m){
   const used=new Set(P.clips.map(c=>c.rank)); let r=1; while(used.has(r)) r++;
   const firstShot=(m.shots&&m.shots.length>1)?m.shots[0]:null;
-  P.clips.push({card:null,file:m.file,url:m.url||'',credit:m.creator||'',rank:r,label:'',caption:'',start:firstShot?firstShot[0]:0,end:firstShot?firstShot[1]:null,volume:1,fit:'auto',focus:null,crop:null});
+  P.clips.push({card:null,file:m.file,url:m.url||'',credit:m.creator||'',rank:r,label:'',caption:'',start:firstShot?firstShot[0]:0,end:firstShot?firstShot[1]:null,volume:1,fit:'fit',focus:null,crop:null});
 }
 async function refreshLib(){LIB=await api('/api/library')}
 async function importLinks(){
