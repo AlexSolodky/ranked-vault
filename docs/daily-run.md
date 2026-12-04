@@ -80,7 +80,8 @@ Alex (Dec 3): spend at least 20 minutes a day going through proven compilations 
 - Watch list (also followed on the DDoD TikTok by Alex): @cute.dogs222, @funnycatoftiktok6, @doggyvibe2,
   @the_zignsug_show, @ducktollerbrothers, @christine.lynch32, @adrian_peru, @geo__harris1202,
   @driftkingsunited7 (Alex's pick for occasional inspiration; its uploads are often 720p, so use it for
-  ideas and pacing, and only take clips when a 1080p copy exists). Also check Alex's Liked tab on the DDoD
+  ideas and pacing, and only take clips when a 1080p copy exists; look only at its pinned videos and
+  ones over 500K views, per Alex. Its uploads average 2.3-2.8s per shot). Also check Alex's Liked tab on the DDoD
   TikTok (browser) when the laptop is online: Alex drops inspiration there.
   Check every new post from them; add new dog compilation accounts you find to this list.
 - Only compilations with 500K+ likes + comments + shares; download them in full (best format) into
@@ -90,6 +91,21 @@ Alex (Dec 3): spend at least 20 minutes a day going through proven compilations 
   (`{"file", "start", "end", "theme", "position_in_source", "source_url", "engagement", "used_on": []}`),
   so restocking picks from a ready library instead of searching from scratch.
 - Run `check --source` on every source; anything under 1080 wide or soft never enters the library.
+
+## 2c. Scout RankVault clips (first run of the day, alongside 2b)
+
+Alex (Dec 3): RankVault clips take more digging than dog clips, so give them real search time every day.
+Not research-heavy topics: the point is effort spent finding proven, sharp clips.
+- YouTube downloads fail from the cloud ("confirm you're not a bot"), so source from TikTok.
+  Find accounts with the TikTok search page in the browser when the laptop is online
+  (`tiktok.com/search/video?q=...`), then rank their uploads with `yt-dlp --flat-playlist -j`.
+- Same rules as dogs: 500K+ likes + comments + shares, `check --source` must pass, favour the first clips.
+- Download into `/mnt/project-files/ranked-vault/clips/<category-key>-<handle>-<id>.mp4`; failures go
+  to `clips/rejected/`. Log segments in `/mnt/project-files/ranked-vault/clip-library.jsonl`
+  (`category` instead of `theme`), so restock renders from a ready library.
+- Watch list so far: @courtside.films (youth/HS top-10s, sharp), @streetballers_official (street football
+  skills), @basket._.aura (streetball edits). Mascot accounts (@sportz_editz230, @baseball023,
+  @lemmah774, @lacek.spannenberg) only had 720p or soft copies: ideas only.
 
 ## 3. Learn (evening run only)
 
