@@ -16,7 +16,7 @@ accounts.json maps each account to its targets, for example
 Backends (all official APIs):
   youtube        YouTube Data API videos.insert, OAuth refresh token per channel
   tiktok-inbox   TikTok Content Posting API, upload to the creator's inbox as a draft (they tap Post)
-  upload-post    Upload-Post API, if Alex ever switches to the paid route. Needs UPLOAD_POST_API_KEY.
+  upload-post    Upload-Post API (the route in use since Dec 3 2026). Key in .credentials/upload-post.json.
   dry-run        logs what would be posted; used by tests.
 
 OAuth tokens live in CREDS (default /mnt/project-files/.credentials, override with RV_CREDS):
@@ -82,8 +82,10 @@ def post_upload_post(item: Item, cfg: dict) -> dict:
     import requests
 
     key = os.environ.get("UPLOAD_POST_API_KEY")
+    if not key and (CREDS / "upload-post.json").exists():
+        key = _creds("upload-post.json")["api_key"]
     if not key:
-        raise RuntimeError("UPLOAD_POST_API_KEY is not set in the cloud environment")
+        raise RuntimeError("no Upload-Post API key (UPLOAD_POST_API_KEY or .credentials/upload-post.json)")
     with item.video.open("rb") as fh:
         r = requests.post(
             UPLOAD_POST_URL,
@@ -203,7 +205,7 @@ def post_tiktok_inbox(item: Item, target: dict) -> dict:
     return {"publish_id": data["data"]["publish_id"], "caption": item.meta.get("tiktok_caption", "")}
 
 
-# ---------- Upload-Post (paid route, unused for now) ----------
+# ---------- Upload-Post (route in use) ----------
 
 def post_upload_post_target(item: Item, target: dict) -> dict:
     return post_upload_post(item, {"platforms": target["platforms"], "upload_post_user": target["user"]})

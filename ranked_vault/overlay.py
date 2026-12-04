@@ -110,7 +110,7 @@ def segment_ass(spec: VideoSpec, clip: Clip, played_before: set[int], duration: 
 
     # Captions, lower part of the clip
     if words and spec.captions:
-        ev.extend(cap.events(words, tmpl, cap.CAPTION_X, cap.CAPTION_Y + 60, clip_end=duration))
+        ev.extend(cap.events(words, tmpl, cap.CAPTION_X, cap.CAPTION_Y, clip_end=duration))
 
     if spec.watermark and not spec.watermark.lower().endswith((".png", ".jpg", ".jpeg")):
         add(4, 0, end, "Mark", f"{{\\pos({cap.MARK_POS[0]},{cap.MARK_POS[1] + 44})}}" + _esc(spec.watermark))

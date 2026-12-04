@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 
 from . import captions as cap
+from . import textclean
 from . import transcribe, tts
 from .overlay import layout, segment_ass
 from .spec import VideoSpec, description_text
@@ -136,9 +137,11 @@ def render(spec: VideoSpec, out_path: str | Path, workdir: str | Path | None = N
             wm_idx, idx = idx, idx + 1
 
         vh = L["video_h"]
+        ct, cb = textclean.text_crop(clip.file, clip.start, clip.start + clip_len)
+        crop = textclean.crop_filter(ct, cb)
         v = (
             f"color=c=0x{bg}:s=1080x1920:r={FPS}:d={seg_dur:.3f}[bg];"
-            f"[0:v]fps={FPS},scale=1080:{vh}:force_original_aspect_ratio=increase,"
+            f"[0:v]{crop}fps={FPS},scale=1080:{vh}:force_original_aspect_ratio=increase,"
             f"crop=1080:{vh},setsar=1,tpad=stop_mode=clone:stop_duration={pad:.3f}[fg];"
             f"[bg][fg]overlay=0:{L['video_top']}:shortest=1[base];"
         )

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import captions as cap
+from . import textclean
 from . import transcribe
 from .render import FPS, ff, filter_path, is_image, probe
 
@@ -41,6 +42,7 @@ class EditJob:
     start: float = 0.0
     end: float | None = None
     split_with: Path | None = None   # bottom clip for the split layout
+    clean_text: bool = True          # crop out text burned into the source
     words: list[cap.Word] | None = None  # pre-computed caption words (relative to start)
 
     def __post_init__(self):
@@ -123,8 +125,15 @@ def edit(job: EditJob, log=print) -> Path:
         elif not words and job.caption_source == "text" and job.caption_text:
             words = cap.estimate_words(job.caption_text, 0.2, dur - 0.4)
 
+        # Crop away text burned into the source (another creator's captions) so ours stays clean
+        ct, cb = textclean.text_crop(job.src, job.start, job.start + dur) if job.clean_text else (0.0, 0.0)
+        if ct or cb:
+            log(f"(trimming burned-in text: top {ct:.0%}, bottom {cb:.0%})")
+        crop = textclean.crop_filter(ct, cb)
+
         # Geometry
         sw, sh = info["width"] or W, info["height"] or H
+        sh = int(sh * (1 - ct - cb))
         if job.layout in ("blurred", "blackbox"):
             fit_h = min(int(W * sh / sw) // 2 * 2, H)
             top = (H - fit_h) // 2
@@ -141,21 +150,21 @@ def edit(job: EditJob, log=print) -> Path:
         inputs = ["-ss", f"{job.start:.3f}", "-t", f"{dur:.3f}", "-i", str(job.src)]
         idx = 1
         if job.layout == "full":
-            v = f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1[base];"
+            v = f"[0:v]{crop}fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1[base];"
         elif job.layout == "blurred":
-            v = (f"[0:v]fps={FPS},split[a][b];"
+            v = (f"[0:v]{crop}fps={FPS},split[a][b];"
                  f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=30,"
                  f"eq=brightness=-0.18[bg];"
                  f"[b]scale={W}:{vid_area[1]},setsar=1[fg];[bg][fg]overlay=0:{vid_area[0]}[base];")
         elif job.layout == "blackbox":
             v = (f"color=c=black:s={W}x{H}:r={FPS}:d={dur:.3f}[bg];"
-                 f"[0:v]fps={FPS},scale={W}:{vid_area[1]},setsar=1[fg];"
+                 f"[0:v]{crop}fps={FPS},scale={W}:{vid_area[1]},setsar=1[fg];"
                  f"[bg][fg]overlay=0:{vid_area[0]}:shortest=1[base];")
         else:  # split
             if not job.split_with:
                 raise ValueError("split layout needs split_with (a bottom clip)")
             inputs += ["-stream_loop", "-1", "-t", f"{dur:.3f}", "-i", str(job.split_with)]
-            v = (f"[0:v]fps={FPS},scale={W}:{H // 2}:force_original_aspect_ratio=increase,crop={W}:{H // 2},setsar=1[t];"
+            v = (f"[0:v]{crop}fps={FPS},scale={W}:{H // 2}:force_original_aspect_ratio=increase,crop={W}:{H // 2},setsar=1[t];"
                  f"[1:v]fps={FPS},scale={W}:{H // 2}:force_original_aspect_ratio=increase,crop={W}:{H // 2},setsar=1[bt];"
                  f"[t][bt]vstack[base];")
             idx += 1

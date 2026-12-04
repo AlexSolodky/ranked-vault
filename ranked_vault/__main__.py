@@ -6,6 +6,8 @@
   python -m ranked_vault reframe  wide.mp4 -o out/v.mp4                 16:9 -> 9:16 following faces
   python -m ranked_vault autoclip podcast.mp4 -d out/pod [--picks picks.json]   long video -> Shorts
   python -m ranked_vault compile  videos/x/compilation.json -o out/x.mp4   themed clip compilation
+  python -m ranked_vault post-next ddod [--dry-run]                     post the oldest queued video
+  python -m ranked_vault check video.mp4                                quality gate (sharpness, size, bitrate)
   python -m ranked_vault voices                                         list voices, tones, caption styles
 """
 import argparse
@@ -64,6 +66,15 @@ def main(argv=None):
 
     sub.add_parser("voices", help="list voices, tones and caption templates")
 
+    pn = sub.add_parser("post-next", help="post the oldest queued video for an account")
+    pn.add_argument("account")
+    pn.add_argument("--dry-run", action="store_true")
+    pn.add_argument("--no-check", action="store_true", help="skip the quality gate")
+
+    ck = sub.add_parser("check", help="quality gate for finished videos (or --source for clips)")
+    ck.add_argument("files", nargs="+")
+    ck.add_argument("--source", action="store_true")
+
     a = p.parse_args(argv)
     if a.cmd == "render":
         from .render import render
@@ -90,6 +101,20 @@ def main(argv=None):
     elif a.cmd == "compile":
         from .compile import load, render as render_comp
         render_comp(load(a.spec), a.out)
+    elif a.cmd == "post-next":
+        import json as _json
+        from . import publish, quality
+        rec = publish.post_next(a.account, dry_run=a.dry_run,
+                                check=None if a.no_check else quality.video_problems)
+        print(_json.dumps(rec, indent=1) if rec else f"queue for {a.account} is empty")
+    elif a.cmd == "check":
+        from . import quality
+        bad = 0
+        for f in a.files:
+            probs = (quality.source_problems if a.source else quality.video_problems)(f)
+            bad += bool(probs)
+            print(f"{'FAIL' if probs else 'ok  '} {f}" + (": " + "; ".join(probs) if probs else ""))
+        return 1 if bad else 0
     elif a.cmd == "voices":
         print(f"voice backend: {tts.backend()}")
         print("voices: " + ", ".join(tts.VOICES))
