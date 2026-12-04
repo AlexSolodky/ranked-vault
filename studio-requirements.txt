@@ -1,0 +1,10 @@
+# RankVault Studio (the app). The launcher installs these automatically.
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+yt-dlp>=2025.1.1
+imageio-ffmpeg>=0.5     # bundled ffmpeg when the Mac has none
+pillow>=10
+numpy>=1.26
+emoji>=2.10
+rapidocr-onnxruntime>=1.3   # finds burned-in text in source clips (optional)

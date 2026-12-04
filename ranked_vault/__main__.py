@@ -8,6 +8,9 @@
   python -m ranked_vault compile  videos/x/compilation.json -o out/x.mp4   themed clip compilation
   python -m ranked_vault post-next ddod [--dry-run]                     post the oldest queued video
   python -m ranked_vault check video.mp4                                quality gate (sharpness, size, bitrate)
+  python -m ranked_vault studio                                        open RankVault Studio (the app) in the browser
+  python -m ranked_vault studio-import URL [URL...]                     download links into the Studio library
+  python -m ranked_vault studio-render project.json -o out.mp4 [--preview N]   render a Studio project headless
   python -m ranked_vault voices                                         list voices, tones, caption styles
 """
 import argparse
@@ -20,6 +23,18 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="ranked_vault", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
+
+    st = sub.add_parser("studio", help="open RankVault Studio (web app)")
+    st.add_argument("--port", type=int, default=8765)
+    st.add_argument("--host", default="127.0.0.1")
+    st.add_argument("--no-browser", action="store_true")
+    si = sub.add_parser("studio-import", help="download links into the Studio library")
+    si.add_argument("urls", nargs="+")
+    sr = sub.add_parser("studio-render", help="render a Studio project JSON")
+    sr.add_argument("project")
+    sr.add_argument("-o", "--out", default="out/studio.mp4")
+    sr.add_argument("--preview", type=int, metavar="N", help="only write a PNG of clip N (playback order)")
+    sr.add_argument("--fast", action="store_true", help="quicker, slightly larger encode")
 
     r = sub.add_parser("render", help="render a ranking spec to a 9:16 Short")
     r.add_argument("spec")
@@ -76,6 +91,27 @@ def main(argv=None):
     ck.add_argument("--source", action="store_true")
 
     a = p.parse_args(argv)
+    if a.cmd == "studio":
+        from .studio.server import serve
+        serve(a.host, a.port, not a.no_browser)
+        return
+    if a.cmd == "studio-import":
+        from .studio import library
+        import json as _j
+        for u in a.urls:
+            m = library.import_url(u)
+            print(_j.dumps({k: m.get(k) for k in ("file", "creator", "views", "engagement", "duration", "box", "quality", "shots")}))
+        return
+    if a.cmd == "studio-render":
+        from .studio import engine, project
+        pr = project.load(a.project)
+        if a.preview is not None:
+            print(engine.preview(pr, a.preview, a.out))
+        else:
+            rep = engine.render(pr, a.out, log=lambda m, f=0: print(f"[{int(f * 100):3d}%] {m}"), fast=a.fast)
+            for c in rep["clips"]:
+                print(f"  #{c['rank']} {c['dur']}s {c['placement']}")
+        return
     if a.cmd == "render":
         from .render import render
         from .spec import load_spec
