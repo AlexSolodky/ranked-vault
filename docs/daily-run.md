@@ -26,7 +26,7 @@ export PYTHONPATH=$PWD
 - **YouTube (both channels): monetization.** Everything should move toward YPP: 1,000 subscribers and
   10M Shorts views in a rolling 90 days, with content a reviewer sees as transformative. Free to try new
   things if they serve that goal.
-- **TikTok: followers.** Monetization doesn't matter there; the account becomes a TikTok Shop account
+- **TikTok: views and followers.** Monetization doesn't matter there; the account becomes a TikTok Shop account
   later. More creative freedom (trends, hooks, formats), but never anything that risks a ban: no
   engagement automation, no unedited reposts, credit creators.
 
@@ -78,7 +78,10 @@ Write the video to `queue/<account>/NNNN-slug.mp4` and the metadata next to it a
 
 Alex (Dec 3): spend at least 20 minutes a day going through proven compilations and pulling clips.
 - Watch list (also followed on the DDoD TikTok by Alex): @cute.dogs222, @funnycatoftiktok6, @doggyvibe2,
-  @the_zignsug_show, @ducktollerbrothers, @christine.lynch32, @adrian_peru, @geo__harris1202.
+  @the_zignsug_show, @ducktollerbrothers, @christine.lynch32, @adrian_peru, @geo__harris1202,
+  @driftkingsunited7 (Alex's pick for occasional inspiration; its uploads are often 720p, so use it for
+  ideas and pacing, and only take clips when a 1080p copy exists). Also check Alex's Liked tab on the DDoD
+  TikTok (browser) when the laptop is online: Alex drops inspiration there.
   Check every new post from them; add new dog compilation accounts you find to this list.
 - Only compilations with 500K+ likes + comments + shares; download them in full (best format) into
   `daily-dose-of-dogs/clips/`.
