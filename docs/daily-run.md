@@ -48,6 +48,9 @@ and they didn't open the way proven videos do. Rules from now on:
   `fc-cache -f` during setup.
 - Watch each render as frames before queueing it. If it doesn't look like something that would get posted
   by the accounts we study, don't queue it.
+- RankVault format, from viral rankings (`/mnt/project-files/ranked-vault/viral-ranking-study.md`): 8-15s per
+  clip so the payoff lands (50-80s total), labels are the clip's punchline or quote plus one emoji, a two-tone
+  title, countdown from #5, original audio. Human reactions and personalities beat animals.
 - Learn step: for every one of our videos, compare it with the viral video it was modelled on (views,
   first 2 seconds, pacing, text) and write down why theirs works and what ours lacks.
 
