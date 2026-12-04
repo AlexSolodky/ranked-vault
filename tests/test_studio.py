@@ -48,3 +48,15 @@ def test_project_roundtrip_and_render(tmp_path):
     assert abs(info.duration - 2.2) < 0.3
     assert all(c["placement"] == "letterboxed" for c in rep["clips"])
     assert (tmp_path / "out.txt").exists()
+
+
+def test_landscape_canvas_with_cards(tmp_path):
+    f = _clip(tmp_path / "v.mp4", "null")          # a vertical clip inside a 16:9 long-form video
+    p = Project(name="lf", template="compilation", preset="native", canvas="16:9",
+                cards={"enabled": True, "text": "Lovely Puppy 😂", "seconds": 0.67},
+                clips=[ClipRef(str(f), 0, 1.0), ClipRef(str(f), 0.5, 1.5, card="DOG 😂")])
+    rep = engine.render(p, tmp_path / "lf.mp4", log=lambda *a: None, fast=True)
+    info = media.probe(tmp_path / "lf.mp4")
+    assert (info.width, info.height) == (1920, 1080)
+    assert abs(info.duration - 2.67) < 0.3
+    assert rep["clips"][0]["placement"] == "fit"

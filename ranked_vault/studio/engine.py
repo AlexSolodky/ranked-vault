@@ -53,22 +53,9 @@ def plan(p: Project, crops: dict | None = None, auto_text: bool = True) -> list[
         dur = max(end - start, 0.5)
         if c.crop:
             box = Box(int(c.crop["x"]), int(c.crop["y"]), int(c.crop["w"]), int(c.crop["h"]))
-        elif crops is not None and c.file in crops:
-            box = crops[c.file]
         else:
-            box = content_box(c.file, start, end)
-            if crops is not None:
-                crops[c.file] = box
-        text = (0.0, 0.0)
-        if c.focus is None and auto_text:
-            key = f"text:{c.file}:{start:.1f}:{end:.1f}"
-            if crops is not None and key in crops:
-                text = crops[key]
-            else:
-                text = textclean.text_crop(c.file, start, end)
-                if crops is not None:
-                    crops[key] = text
-        segs.append(Seg(c, start, dur, box, i, info.duration, text))
+            box = content_box(c.file, start, end)     # cached on disk
+        segs.append(Seg(c, start, dur, box, i, info.duration))
     total = sum(s.dur for s in segs)
     if p.max_seconds and total > p.max_seconds:
         if p.template == "ranking":
@@ -111,7 +98,7 @@ def _title_style(look: dict) -> gx.TextStyle:
 
 
 def caption_layer(text: str, look: dict) -> Image.Image:
-    img = gx.blank()
+    img = gx.blank(look['canvas_w'], look['canvas_h'])
     if not text:
         return img
     if look.get("caption_style", "box") == "box":
@@ -120,16 +107,16 @@ def caption_layer(text: str, look: dict) -> Image.Image:
     else:
         st = gx.TextStyle(font=look.get("caption_font", "Montserrat Black"), size=int(look.get("caption_size", 56)),
                           color="#FFFFFF", highlight=look.get("highlight", "#FFE11F"), stroke=5, shadow=5)
-    gx.place(img, gx.render_text(text, st, 820), W // 2, int(look.get("caption_y", 1280)))
+    gx.place(img, gx.render_text(text, st, 820), look['canvas_w'] // 2, int(look.get("caption_y", 1280)))
     return img
 
 
 def ranking_layers(p: Project, look: dict, seg_index: int, segs: list[Seg]) -> tuple[Image.Image, Image.Image]:
     """(static layer, animated current-label layer) for one ranking segment."""
-    static, anim = gx.blank(), gx.blank()
+    static, anim = gx.blank(look['canvas_w'], look['canvas_h']), gx.blank(look['canvas_w'], look['canvas_h'])
     if p.title and not float(look.get("title_seconds", 0) or 0):
         title = gx.render_text(p.title, _title_style(look), 1000)
-        gx.place(static, title, W // 2, int(look["title_y"]))
+        gx.place(static, title, look['canvas_w'] // 2, int(look["title_y"]))
     if look.get("rank_tag") and segs:
         r = segs[seg_index].clip.rank
         tag = gx.render_text(f"Rank|# {r}", gx.TextStyle(font="Montserrat Black Italic", size=40, stroke=3,
@@ -156,7 +143,7 @@ def ranking_layers(p: Project, look: dict, seg_index: int, segs: list[Seg]) -> t
         if not c or not c.label:
             continue
         lx = x0 + num.width - 4 + int(look.get("label_gap", 14))
-        max_w = W - 160 - lx              # stay clear of TikTok's right-side buttons
+        max_w = look['canvas_w'] - 160 - lx              # stay clear of TikTok's right-side buttons
         st = _label_style(look, label_size)
         lab = gx.render_text(c.label, st, 10_000)
         while lab.width > max_w and st.size > 18:
@@ -175,33 +162,45 @@ def ranking_layers(p: Project, look: dict, seg_index: int, segs: list[Seg]) -> t
 def _watermark(img: Image.Image, p: Project, look: dict) -> None:
     wm = gx.render_text(p.watermark, gx.TextStyle(font="Montserrat ExtraBold", size=30, color="#FFFFFFA0",
                                                   shadow=3, shadow_alpha=120))
-    gx.place(img, wm, W // 2, int(look.get("watermark_y", 1600)))
+    gx.place(img, wm, look['canvas_w'] // 2, int(look.get("watermark_y", 1600)))
 
 
 def title_layer(p: Project, look: dict) -> Image.Image:
-    img = gx.blank()
+    img = gx.blank(look['canvas_w'], look['canvas_h'])
     if p.title:
-        gx.place(img, gx.render_text(p.title, _title_style(look), 980), W // 2, int(look["title_y"]))
+        gx.place(img, gx.render_text(p.title, _title_style(look), 980), look['canvas_w'] // 2, int(look["title_y"]))
     return img
 
 
 def comp_layers(p: Project, look: dict, seg: Seg) -> tuple[Image.Image, Image.Image]:
     """(title layer shown for the first title_seconds of the video, static layer)."""
-    title, static = gx.blank(), gx.blank()
+    title, static = gx.blank(look['canvas_w'], look['canvas_h']), gx.blank(look['canvas_w'], look['canvas_h'])
     if p.title and seg.index == 0:
-        gx.place(title, gx.render_text(p.title, _title_style(look), 900), W // 2, int(look["title_y"]))
+        gx.place(title, gx.render_text(p.title, _title_style(look), 900), look['canvas_w'] // 2, int(look["title_y"]))
     if p.watermark:
         wm = gx.render_text(p.watermark, gx.TextStyle(font="Montserrat ExtraBold", size=30, color="#FFFFFFA0",
                                                       shadow=3, shadow_alpha=120))
-        gx.place(static, wm, W // 2, int(look.get("watermark_y", 1600)))
+        gx.place(static, wm, look['canvas_w'] // 2, int(look.get("watermark_y", 1600)))
     return title, static
 
 
 # --------------------------------------------------------------------------- video graph
 
+_TEXT_CACHE: dict = {}
+
+
+def _burned_text(file: str, start: float, end: float) -> tuple[float, float]:
+    """Burned-in source text (top, bottom share of height). Only computed when a trim could hide it."""
+    key = (file, round(start, 1), round(end, 1))
+    if key not in _TEXT_CACHE:
+        _TEXT_CACHE[key] = textclean.text_crop(file, start, end) if textclean.available() else (0.0, 0.0)
+    return _TEXT_CACHE[key]
+
+
 def video_graph(look: dict, seg: Seg, layout: str | None = None) -> tuple[str, str]:
     """Filtergraph from input 0 (the clip) to [base]. Returns (graph, note)."""
     layout = layout or look.get("layout", "blur")
+    W, H = look["canvas_w"], look["canvas_h"]
     b = seg.box
     c = seg.clip
     if layout == "full":
@@ -212,7 +211,9 @@ def video_graph(look: dict, seg: Seg, layout: str | None = None) -> tuple[str, s
     sh = int(round(W / a)) // 2 * 2           # picture height at full width
     fit = c.fit
     if layout == "full" and abs(sh - H) <= H * 0.04:
-        fit = "fill"                           # 9:16 (or within 4%): plays full screen as is
+        fit = "fill"                           # same shape as the canvas (within 4%): plays full screen as is
+    elif fit == "auto" and sh > bh and (sh - bh) / sh > 0.30:
+        fit = "fit"                            # filling would cut more than the 19.3M reference does (28%)
     note = ""
     crop0 = f"crop={b.w}:{b.h}:{b.x}:{b.y},fps={FPS},setsar=1"
     if fit == "fit" and sh > bh:
@@ -226,9 +227,11 @@ def video_graph(look: dict, seg: Seg, layout: str | None = None) -> tuple[str, s
         spare = sh - bh
         if c.focus is not None:
             ycut = int(spare * min(max(c.focus, 0), 1))
+        elif spare <= 0:
+            ycut = 0
         else:
             ycut = int(spare * 0.42)
-            top_t, bot_t = seg.text
+            top_t, bot_t = _burned_text(c.file, seg.start, seg.start + seg.dur)
             # the box crop already removed rows above b.y; text fractions are of the full source height
             src_h = probe(c.file).height
             top_px = max(top_t * src_h - b.y, 0) * sh / b.h
@@ -250,7 +253,8 @@ def video_graph(look: dict, seg: Seg, layout: str | None = None) -> tuple[str, s
         note = "letterboxed"
     bgcol = look.get("background", "#000000").lstrip("#")
     if layout in ("blur", "full"):
-        bg = (f"[src]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,"
+        sw, shh = W // 4 // 2 * 2, H // 4 // 2 * 2
+        bg = (f"[src]scale={sw}:{shh}:force_original_aspect_ratio=increase,crop={sw}:{shh},"
               f"boxblur=12:3,eq=brightness=-0.06:saturation=1.15,scale={W}:{H}:flags=bicubic[bg]")
         graph = f"[0:v]{crop0},split=2[src][f0];{bg};[f0]{fg}[fg];[bg][fg]overlay={ox}:{oy}[base]"
     else:
@@ -333,8 +337,30 @@ def render_segment(p: Project, look: dict, segs: list[Seg], i: int, out: Path, t
     run_ffmpeg([*inputs, "-filter_complex", chain, "-map", "[v]", "-map", "[a]", "-t", f"{dur:.3f}",
                 "-r", str(FPS), "-c:v", "libx264", "-preset", "veryfast" if fast else "medium",
                 "-crf", "20" if fast else "17", "-profile:v", "high", "-pix_fmt", "yuv420p", "-g", "60",
-                "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", str(out)])
+                "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)])
     return note
+
+
+def render_card(text: str, look: dict, out: Path, tmp: Path, fast: bool = False) -> None:
+    """A short black card with centred text between clips (the @blakecore.0 format)."""
+    cw, ch = look["canvas_w"], look["canvas_h"]
+    img = gx.blank(cw, ch)
+    if text:
+        st = gx.TextStyle(font=look.get("card_font", "Tinos Bold"), size=int(look.get("card_size", 72)),
+                          color=look.get("card_color", "#FFFFFF"), highlight=look.get("highlight", "#FFD21F"))
+        gx.place(img, gx.render_text(text, st, int(cw * 0.8)), cw // 2, ch // 2)
+    png = tmp / f"card_{abs(hash(text)) % 10**8}.png"
+    img.save(png)
+    dur = float(look.get("card_seconds", 0.67))
+    bg = look.get("card_background", "#000000").lstrip("#")
+    run_ffmpeg(["-f", "lavfi", "-i", f"color=c=0x{bg}:s={cw}x{ch}:r={FPS}:d={dur:.3f}", "-loop", "1",
+                "-framerate", str(FPS), "-t", f"{dur:.3f}", "-i", str(png),
+                "-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo",
+                "-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1,format=yuv420p[v]",
+                "-map", "[v]", "-map", "2:a", "-t", f"{dur:.3f}", "-r", str(FPS),
+                "-c:v", "libx264", "-preset", "veryfast" if fast else "medium", "-crf", "17",
+                "-profile:v", "high", "-pix_fmt", "yuv420p", "-g", "60",
+                "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)])
 
 
 # --------------------------------------------------------------------------- entry points
@@ -357,20 +383,47 @@ def render(p: Project, out_path: str | Path, log: Log = _noop, fast: bool = Fals
         look = p.look()
         log("finding the real picture in each clip", 0.02)
         segs = plan(p)
-        parts, notes = [], []
+        parts, notes, jobs = [], [], []
+        cards = p.cards or {}
+        card_secs = 0.0
+        made_cards: dict[str, Path] = {}
         for i, s in enumerate(segs):
-            log(f"clip {i + 1}/{len(segs)}: {Path(s.clip.file).name}", 0.05 + 0.85 * i / len(segs))
-            part = tmp / f"part{i:02d}.mp4"
-            note = render_segment(p, look, segs, i, part, tmp, fast=fast)
+            card_text = s.clip.card if s.clip.card is not None else cards.get("text", "")
+            if cards.get("enabled") and (i > 0 or cards.get("before_first")):
+                clook = {**look, **{f"card_{k}": v for k, v in cards.items() if k not in ("enabled", "text")}}
+                if card_text not in made_cards:          # identical cards are rendered once
+                    made_cards[card_text] = tmp / f"card{len(made_cards):03d}.mkv"
+                    jobs.append(("card", card_text, clook, made_cards[card_text]))
+                parts.append(made_cards[card_text])
+                card_secs += float(clook.get("card_seconds", 0.67))
+            part = tmp / f"part{i:03d}.mkv"
+            jobs.append(("clip", i, None, part))
             parts.append(part)
+        from concurrent.futures import ThreadPoolExecutor
+        done = [0]
+        results: dict[int, str] = {}
+
+        def work(job):
+            kind, a, clook, out = job
+            if kind == "card":
+                render_card(a, clook, out, tmp, fast=fast)
+            else:
+                results[a] = render_segment(p, look, segs, a, out, tmp, fast=fast)
+            done[0] += 1
+            log(f"rendered {done[0]}/{len(jobs)}", 0.05 + 0.85 * done[0] / len(jobs))
+        # two ffmpeg processes at once keeps every core busy on short clips
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            list(ex.map(work, jobs))
+        for i, s in enumerate(segs):
             notes.append({"file": s.clip.file, "rank": s.clip.rank, "start": s.start, "dur": round(s.dur, 2),
-                          "box": s.box.as_dict(), "placement": note})
+                          "box": s.box.as_dict(), "placement": results.get(i, "")})
         log("joining", 0.93)
         lst = tmp / "parts.txt"
         lst.write_text("".join(f"file '{x}'\n" for x in parts))
-        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart",
-                    str(out_path)])
-        report = {"video": str(out_path), "seconds": round(sum(s.dur for s in segs), 2), "clips": notes,
+        # video copied as is; audio (PCM in the parts) encoded once, so 60+ clips never drift
+        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                    "-movflags", "+faststart", str(out_path)])
+        report = {"video": str(out_path), "seconds": round(sum(s.dur for s in segs) + card_secs, 2), "clips": notes,
                   "project": p.to_json()}
         out_path.with_suffix(".txt").write_text(description_text(p))
         report_path(out_path).write_text(json.dumps(report, indent=1, ensure_ascii=False))

@@ -90,6 +90,18 @@ def probe(path: str | Path) -> Probe:
 def grab_gray(path: str | Path, times: list[float], w: int = 216, h: int = 384) -> np.ndarray:
     """Grayscale frames (len(times), h, w) as float32, sampled at the given times."""
     frames = []
+    a, b = min(times), max(times)
+    if len(times) > 2 and b - a <= 30:
+        # one decode of the span is much faster than one seek per frame
+        n = len(times)
+        step = (b - a) / max(n - 1, 1)
+        out = subprocess.run([ffmpeg_bin(), "-v", "error", "-ss", f"{max(a - step / 2, 0):.3f}", "-t",
+                              f"{b - a + step:.3f}", "-i", str(path), "-vf",
+                              f"fps={1 / max(step, 0.04):.4f},scale={w}:{h}:flags=area,format=gray",
+                              "-frames:v", str(n), "-f", "rawvideo", "-"], capture_output=True)
+        k = len(out.stdout) // (w * h)
+        if k >= max(2, n // 2):
+            return np.frombuffer(out.stdout[:k * w * h], np.uint8).reshape(k, h, w).astype(np.float32)
     for t in times:
         out = subprocess.run([ffmpeg_bin(), "-v", "error", "-ss", f"{max(t, 0):.3f}", "-i", str(path),
                               "-frames:v", "1", "-vf", f"scale={w}:{h}:flags=area,format=gray",
@@ -159,7 +171,39 @@ def _soft_band_edge(g: np.ndarray, lo: float, hi: float) -> int | None:
     return i + 1 if i < H / 2 else i
 
 
+_BOX_CACHE: dict | None = None
+
+
+def _box_cache_file() -> Path:
+    import os
+    d = Path(os.environ.get("RV_STUDIO_CACHE", Path.home() / ".cache" / "rankvault-studio"))
+    d.mkdir(parents=True, exist_ok=True)
+    return d / "boxes.json"
+
+
 def content_box(path: str | Path, start: float = 0.0, end: float | None = None, samples: int = 9) -> Box:
+    """Cached wrapper around detect_box (keyed by file, size, mtime and range)."""
+    global _BOX_CACHE
+    p = Path(path)
+    st = p.stat()
+    key = f"{p.resolve()}|{st.st_size}|{int(st.st_mtime)}|{start:.2f}|{end if end is None else round(end, 2)}|v3"
+    if _BOX_CACHE is None:
+        try:
+            _BOX_CACHE = json.loads(_box_cache_file().read_text())
+        except Exception:
+            _BOX_CACHE = {}
+    if key in _BOX_CACHE:
+        return Box(**_BOX_CACHE[key])
+    box = detect_box(path, start, end, samples)
+    _BOX_CACHE[key] = box.as_dict()
+    try:
+        _box_cache_file().write_text(json.dumps(_BOX_CACHE))
+    except Exception:
+        pass
+    return box
+
+
+def detect_box(path: str | Path, start: float = 0.0, end: float | None = None, samples: int = 9) -> Box:
     """The rectangle of real picture inside a clip, ignoring black bars and blurred padding.
 
     Reposted TikToks often put a landscape or square video inside a 9:16 frame with black bars or a
