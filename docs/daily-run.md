@@ -65,6 +65,14 @@ and they didn't open the way proven videos do. Rules from now on:
   Plan (Alex approved Dec 3, 8:31 PM): 5+ Shorts a day per channel (aim 5-10), and research successful accounts the rest of the day, plus one long video a week per channel (DDoD 10-15 minute "funniest dogs" compilation,
   RankVault: a few long videos a week, 8-15 minute top 10-20 rankings; educational with voiceover first (Top Fives model), and sports or celebrity rankings only with commentary on every entry). Posting resumes only once the Studio app is in use (Alex, Dec 3, 7:50 PM).
 
+## Engagement "pick one" Shorts (Alex, Dec 3 night)
+Mix in about 1 in 5 Shorts per channel that ask viewers to choose, so the comments fill up.
+- Format: a question as the title ("Which car are you picking for your mom?", "Which house are you living in for the rest of your life?"). Then 3 to 5 numbered options, each shown for 2 to 3 seconds with a big number and a short label. End on a still that shows all the options plus "Comment your number 👇". Total 12 to 20 seconds so it loops.
+- RankVault: cars for your mom, houses, dream cities, NBA teammates, superpowers, vacation spots. DDoD: "which puppy are you taking home", "pick your dog's personality". Cats only once Alex says so.
+- Footage: Wikimedia Commons and archive.org clips (both reachable from the cloud), or 1080p TikTok clips with no logos. Never crop or zoom.
+- Caption: "be honest 👀 which one?" style, sounding human. Pin a first comment with our own pick to start the thread.
+- Track comments per 1K views against our normal Shorts. Keep the format if it beats them.
+
 ## 1. Post
 
 ```
