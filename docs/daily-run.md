@@ -1,8 +1,8 @@
 # Scheduled run playbook
 
-Five scheduled runs a day (8:17, 11:17 AM, 2:17, 5:17, 8:17 PM Central; Alex, Dec 3: 3-5 a day, up to
-5-10 on YouTube when there is bandwidth) follow this. Each run posts one
-video per account and makes one new one per account, so the queue never runs dry. Nobody needs to
+Ten scheduled runs a day (8:17, 9:17, 11:17 AM, 12:17, 2:17, 3:17, 5:17, 6:17, 8:17, 9:17 PM Central; Alex, Dec 4 10:13 AM:
+"Ramp up to 10 videos daily for each account") follow this. Each run posts one
+video per account and restocks, and the nightly run (9:37 PM) makes sure each queue holds 10 for the next day. Nobody needs to
 approve anything, and Alex's laptop is not involved.
 
 Accounts (see `/mnt/project-files/queue/accounts.json`):
