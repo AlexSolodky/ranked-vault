@@ -65,6 +65,8 @@ and they didn't open the way proven videos do. Rules from now on:
   Plan (Alex approved Dec 3, 8:31 PM): 5+ Shorts a day per channel (aim 5-10), and research successful accounts the rest of the day, plus one long video a week per channel (DDoD 10-15 minute "funniest dogs" compilation,
   RankVault: a few long videos a week, 8-15 minute top 10-20 rankings; educational with voiceover first (Top Fives model), and sports or celebrity rankings only with commentary on every entry). Posting resumes only once the Studio app is in use (Alex, Dec 3, 7:50 PM).
 
+**RankVault topic rule (Alex, Dec 4): no dog or pet videos on RankVault. Dogs belong on Daily Dose of Dogs. RankVault uses the ranking ideas in /mnt/project-files/ranked-vault/list-ideas.md.**
+
 ## Engagement "pick one" Shorts (Alex, Dec 3 night)
 YouTube strategy, RankVault only, never DDoD. TikTok strategy gets planned separately later (TikTok only needs to go viral, no monetization). Mix in about 1 in 5 RankVault Shorts that ask viewers to choose, so the comments fill up.
 - Format: a question as the title ("Which car are you picking for your mom?", "Which house are you living in for the rest of your life?"). Then 3 to 5 numbered options, each shown for 2 to 3 seconds with a big number and a short label. End on a still that shows all the options plus "Comment your number 👇". Total 12 to 20 seconds so it loops.
