@@ -12,6 +12,10 @@ Accounts (see `/mnt/project-files/queue/accounts.json`):
 | `ddod` | Daily Dose of Dogs | YouTube @Daily-Dose-of-Dogs-AMS, TikTok @daily_dose_of_dogs2 (from Dec 8) | `default` |
 | `rankvault` | RankVaultDaily | YouTube | `rankvault` |
 
+
+## HARD RULE: every Short is 58 seconds or less (Dec 4)
+YouTube blocks any Short over 60s that contains copyrighted material ("Blocked · Copyright"). It is not a strike, but the video gets no views. Render every Short with `"max_seconds": 58`, check with ffprobe before queueing, and never queue anything over 58s. Also set `"fit":"fit"` on every clip so nothing gets cropped.
+
 ## 0. Setup (fresh container)
 
 ```
