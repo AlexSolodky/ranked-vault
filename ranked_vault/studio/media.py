@@ -154,7 +154,7 @@ def _soft_band_edge(g: np.ndarray, lo: float, hi: float) -> int | None:
     hf = np.abs(g[:, :, 2:] + g[:, :, :-2] - 2 * g[:, :, 1:-1]).mean(axis=(0, 2))   # detail per row
     band = hf[:i] if i < H / 2 else hf[i + 1:]
     body = hf[i + 1:] if i < H / 2 else hf[:i]
-    if len(band) == 0 or np.percentile(band, 90) > 0.5 * np.median(body):
+    if len(band) == 0 or np.percentile(band, 90) > 0.25 * np.median(body):  # a blurred copy has almost no fine detail
         return None
     return i + 1 if i < H / 2 else i
 
@@ -181,6 +181,22 @@ def content_box(path: str | Path, start: float = 0.0, end: float | None = None, 
     if r1 == H:
         b = _soft_band_edge(g, 0.6, 0.96)
         r1 = b or H
+    # a one-sided "bar" is usually just a dark wall or a dark dog at the edge: require it to be
+    # pitch black and substantial, or mirrored on the other side like real padding
+    def _sane(a, b, n, axis):
+        lead, trail = a, n - b
+        if lead and trail:
+            return a, b
+        side = slice(0, a) if lead else slice(b, n)
+        band = g[:, side, :] if axis == "rows" else g[:, :, side]
+        if max(lead, trail) < n * 0.08 or float(np.median(band)) > 12:
+            return 0, n
+        return a, b
+    r0, r1 = _sane(r0, r1, H, "rows") if (r0 or r1 < H) and _bars(g, 2) == (r0, r1) else (r0, r1)
+    c0, c1 = _sane(c0, c1, W, "cols")
+    # ignore tiny trims: cutting under 10% would only zoom the clip a little for nothing
+    if (r1 - r0) >= H * 0.9 and (c1 - c0) >= W * 0.9:
+        r0, r1, c0, c1 = 0, H, 0, W
     if r1 - r0 < H * 0.25:
         r0, r1 = 0, H
     if c1 - c0 < W * 0.25:
