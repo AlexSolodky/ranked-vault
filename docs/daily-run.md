@@ -1,6 +1,7 @@
 # Scheduled run playbook
 
-Three scheduled runs a day (9:17 AM, 1:17 PM and 7:17 PM Central) follow this. Each run posts one
+Five scheduled runs a day (8:17, 11:17 AM, 2:17, 5:17, 8:17 PM Central; Alex, Dec 3: 3-5 a day, up to
+5-10 on YouTube when there is bandwidth) follow this. Each run posts one
 video per account and makes one new one per account, so the queue never runs dry. Nobody needs to
 approve anything, and Alex's laptop is not involved.
 
@@ -109,7 +110,7 @@ Not research-heavy topics: the point is effort spent finding proven, sharp clips
   skills), @basket._.aura (streetball edits). Mascot accounts (@sportz_editz230, @baseball023,
   @lemmah774, @lacek.spannenberg) only had 720p or soft copies: ideas only.
 
-## 3. Learn (evening run only)
+## 3. Learn (8:17 PM run only)
 
 1. Pick 2 top-performing compilation Shorts in our niche from the last 2 weeks (500K+ engagement).
 2. Pull frames from theirs and ours at the same moments and compare sharpness (`quality.blur_score`), text
