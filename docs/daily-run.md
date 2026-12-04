@@ -16,6 +16,8 @@ Accounts (see `/mnt/project-files/queue/accounts.json`):
 ```
 cd ranked-vault && git fetch origin claude/project-thread-ct508g && git checkout claude/project-thread-ct508g
 pip install -q requests yt-dlp rapidocr-onnxruntime
+# only for voiceover (V) RankVault videos:
+pip install -q kokoro-onnx soundfile && ./scripts/get_models.sh
 export PYTHONPATH=$PWD
 ```
 
