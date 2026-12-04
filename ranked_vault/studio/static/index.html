@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RankVault Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b5bf7'/><text x='16' y='23' font-size='18' text-anchor='middle' fill='white' font-family='Arial Black'>R</text></svg>">
+<style>
+@font-face{font-family:"Montserrat";font-weight:900;src:url(/fonts/Montserrat-Black.ttf)}
+:root{
+  --bg:#0f1014;--panel:#17181e;--panel2:#1e2028;--line:#2a2d38;--text:#e9eaf0;--muted:#8d91a3;
+  --accent:#5b5bf7;--accent2:#7c6cff;--ok:#2fbf71;--warn:#f0a400;--bad:#ef4444;--radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 14px;background:var(--panel2);color:var(--text)}
+button:hover{filter:brightness(1.15)}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;font-weight:600}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.small{padding:4px 9px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;color:var(--text);background:#111218;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=color]{padding:2px;height:34px}
+input[type=range]{padding:0}
+textarea{resize:vertical}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}
+.app{display:grid;grid-template-columns:220px 1fr;height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;margin:0 8px 18px}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#c04bff);display:grid;place-items:center;font-family:Montserrat;font-size:16px}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:var(--muted);cursor:pointer;user-select:none}
+.nav:hover{background:var(--panel2);color:var(--text)}
+.nav.on{background:var(--panel2);color:var(--text);font-weight:600}
+.nav .ic{width:18px;text-align:center}
+.sidefoot{margin-top:auto;color:var(--muted);font-size:11px;padding:8px}
+.main{overflow:auto}
+.page{padding:26px 30px;max-width:1500px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.pcard{cursor:pointer;transition:.15s}
+.pcard:hover{border-color:var(--accent)}
+.newcard{display:grid;place-items:center;min-height:120px;border:1.5px dashed var(--line);color:var(--muted);cursor:pointer;border-radius:var(--radius)}
+.newcard:hover{border-color:var(--accent);color:var(--text)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;background:var(--panel2);color:var(--muted)}
+.pill.ok{background:#173a28;color:#5fe39a}.pill.warn{background:#3a2e12;color:#ffc94d}
+/* editor */
+.editor{display:grid;grid-template-columns:330px 1fr 400px;gap:16px;align-items:start}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top input.name{font-size:18px;font-weight:700;background:transparent;border-color:transparent;max-width:460px}
+.top input.name:hover,.top input.name:focus{border-color:var(--line)}
+.status{color:var(--muted);font-size:12px;margin-left:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.panel h3{margin:0 0 6px;font-size:14px}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.look{border:1.5px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:#111218}
+.look.on{border-color:var(--accent);background:#1b1b34}
+.look b{display:block;font-size:13px}
+.look span{font-size:11px;color:var(--muted)}
+.mini{width:100%;aspect-ratio:9/16;border-radius:6px;margin-bottom:6px;position:relative;overflow:hidden;background:#333}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--muted);font-size:12px}
+.clip{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.clip.sel{border-color:var(--accent)}
+.clip .thumb{width:96px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:#000;cursor:pointer}
+.clip .head{display:flex;gap:8px;align-items:center}
+.rank{font-family:Montserrat;font-size:22px;width:40px}
+.rank.r1{color:#ffcf33}.rank.r2{color:#d7dbe0}.rank.r3{color:#e0803a}
+.clip .meta{font-size:12px;color:var(--muted)}
+.clip .tools{margin-left:auto;display:flex;gap:4px}
+.trim{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.shots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.shots button{padding:2px 7px;font-size:11px}
+.addbox{border:1.5px dashed var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.phone{width:100%;max-width:360px;aspect-ratio:9/16;border-radius:22px;background:#000;overflow:hidden;margin:0 auto;border:6px solid #23252e;position:relative}
+.phone img,.phone video{width:100%;height:100%;object-fit:contain;display:block}
+.phone .spin{position:absolute;inset:0;display:none;place-items:center;background:#0008;font-size:13px}
+.phone.busy .spin{display:grid}
+.seq{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:10px 0}
+.seq button{padding:4px 10px;font-size:12px}
+.seq button.on{background:var(--accent);color:#fff}
+.bar{height:8px;border-radius:9px;background:#111218;overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#c04bff);transition:width .3s}
+.log{font:11px ui-monospace,Menlo,monospace;color:var(--muted);max-height:120px;overflow:auto;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:9}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(1000px,94vw);max-height:86vh;overflow:auto}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.libitem{background:#111218;border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;position:relative}
+.libitem:hover{border-color:var(--accent)}
+.libitem img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000}
+.libitem .t{padding:7px 8px;font-size:11px}
+.libitem .t b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player video{width:100%;border-radius:10px;background:#000;max-height:260px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24263a;border:1px solid var(--line);padding:10px 16px;border-radius:10px;display:none;z-index:20}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+@media (max-width:1250px){.editor{grid-template-columns:1fr 1fr}.editor .right{grid-column:1/-1}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.side{display:none}.editor{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">R</div>RankVault Studio</div>
+    <div class="nav" data-go="ranking"><span class="ic">🏆</span>Video Ranking</div>
+    <div class="nav" data-go="compilation"><span class="ic">🎞️</span>Compilation</div>
+    <div class="nav" data-go="library"><span class="ic">📚</span>Library</div>
+    <div class="nav" data-go="renders"><span class="ic">▶️</span>Finished videos</div>
+    <div class="sidefoot" id="homeinfo"></div>
+  </aside>
+  <main class="main"><div class="page" id="page"></div></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(url,opt={})=>{const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt,body:opt.body&&typeof opt.body!=='string'&&!(opt.body instanceof FormData)?JSON.stringify(opt.body):opt.body});
+  if(!r.ok){let t=await r.text();try{t=JSON.parse(t).detail}catch(e){};throw new Error(t)}; const ct=r.headers.get('content-type')||''; return ct.includes('json')?r.json():r.blob()};
+const media=p=>'/media?path='+encodeURIComponent(p);
+const fmt=n=>n==null?'':n>=1e6?(n/1e6).toFixed(1).replace('.0','')+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(n);
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms)}
+let CFG=null, LIB=[];
+const LOOKS={
+  ranking:[
+    ['blur','Blurred frame','Like the 19.3M-view @d1_clipper video'],
+    ['cain','Black band, small title','Like @caintrent (53M views)'],
+    ['band','Black band, bold colours','Like @tierrank1 (3.1M)'],
+    ['full','Full screen','Like @xiroranks (2.3M)'],
+    ['stack','Landscape clip below','For 16:9 clips, like @ranking_king01 (18.7M)'],
+    ['sticker','Sticker title, Rank #N','Like @joclip5 (42M)'],
+    ['viblo','Viblo default','Grey band, 80% height'],
+  ],
+  compilation:[
+    ['native','TikTok text','White box, black text title'],
+    ['bold','Bold outline','Big white text, black outline'],
+  ]};
+
+async function job(id,onTick){for(;;){const j=await api('/api/jobs/'+id);onTick&&onTick(j);if(j.status!=='running')return j;await new Promise(r=>setTimeout(r,900))}}
+
+// ------------------------------------------------------------------ router
+async function go(where){
+  location.hash=where; $$('.nav').forEach(n=>n.classList.toggle('on',where.startsWith(n.dataset.go)));
+  const [page,id]=where.split('/');
+  if(page==='edit') return editor(id);
+  if(page==='library') return libraryPage();
+  if(page==='renders') return rendersPage();
+  return projectsPage(page==='compilation'?'compilation':'ranking');
+}
+$$('.nav').forEach(n=>n.onclick=()=>go(n.dataset.go));
+
+// ------------------------------------------------------------------ project list
+async function projectsPage(template){
+  const ps=(await api('/api/projects')).filter(p=>p.template===template);
+  const t=template==='ranking';
+  $('#page').innerHTML=`<h1>${t?'Video Ranking':'Compilation'}</h1>
+   <p class="sub">${t?'Paste links to the clips, write a label for each rank, pick a look, then generate. Counts down from the last rank to #1.':'Several clips on one theme, cut together full screen with a short hook title. Paste links or pick from the library.'}</p>
+   <div class="grid"><div class="newcard" id="new">＋ New ${t?'ranking':'compilation'} video</div>
+   ${ps.map(p=>`<div class="card pcard" data-id="${p.id}"><b>${esc(p.name)}</b><div class="muted" style="font-size:12px;margin-top:4px">${p.clips} clips · ${esc(p.preset)} · ${new Date(p.updated*1000).toLocaleString()}</div>${p.render?'<div style="margin-top:8px"><span class="pill ok">rendered</span></div>':''}</div>`).join('')}</div>`;
+  $('#new').onclick=async()=>{const p=await api('/api/projects',{method:'POST',body:{template}});go('edit/'+p.id)};
+  $$('.pcard').forEach(c=>c.onclick=()=>go('edit/'+c.dataset.id));
+}
+
+// ------------------------------------------------------------------ editor
+let P=null, sel=0, saveT=null, prevT=null, prevBusy=false, prevAgain=false;
+function playback(){
+  const cl=P.clips.map((c,i)=>({...c,_i:i}));
+  if(P.template!=='ranking'||P.order==='list') return cl;
+  return cl.sort((a,b)=>P.order==='countup'?a.rank-b.rank:b.rank-a.rank);
+}
+function changed(redraw=true){
+  $('#savestate').textContent='Saving…';
+  clearTimeout(saveT); saveT=setTimeout(async()=>{await api('/api/projects/'+P.id,{method:'PUT',body:P});$('#savestate').textContent='Saved'},500);
+  if(redraw) schedulePreview();
+}
+function schedulePreview(){clearTimeout(prevT); prevT=setTimeout(drawPreview,650)}
+async function drawPreview(){
+  if(!P.clips.length){$('#previmg').removeAttribute('src');return}
+  if(prevBusy){prevAgain=true;return}
+  prevBusy=true; $('#phone').classList.add('busy');
+  try{
+    const order=playback(); const idx=Math.min(sel,order.length-1);
+    const blob=await api(`/api/projects/${P.id}/preview`,{method:'POST',body:{project:P,index:idx}});
+    $('#previmg').src=URL.createObjectURL(blob); $('#prevvideo').style.display='none'; $('#previmg').style.display='block';
+  }catch(e){toast('Preview: '+e.message,5000)}
+  prevBusy=false; $('#phone').classList.remove('busy');
+  if(prevAgain){prevAgain=false;drawPreview()}
+}
+function seqButtons(){
+  const order=playback();
+  $('#seq').innerHTML=order.map((c,k)=>`<button class="${k===sel?'on':''}" data-k="${k}">${P.template==='ranking'?'#'+c.rank:k+1}</button>`).join('');
+  $$('#seq button').forEach(b=>b.onclick=()=>{sel=+b.dataset.k;seqButtons();drawPreview();$$('.clip').forEach(x=>x.classList.toggle('sel',+x.dataset.i===playback()[sel]._i))});
+}
+function look(){return {...(P.template==='ranking'?CFG.presets:CFG.comp_presets)[P.preset],...(P.style||{})}}
+function setStyle(k,v){P.style=P.style||{}; if(v===''||v==null) delete P.style[k]; else P.style[k]=v; changed()}
+
+async function editor(id){
+  CFG=CFG||await api('/api/config'); P=await api('/api/projects/'+id); sel=0;
+  const T=P.template==='ranking';
+  $('#page').innerHTML=`
+  <div class="top"><button class="ghost small" id="back">← Back</button>
+    <input class="name" id="pname" value="${esc(P.name)}">
+    <span class="status" id="savestate">Saved</span></div>
+  <div class="editor">
+   <div class="left">
+    <div class="panel">
+      <h3>Title</h3>
+      <input id="title" value="${esc(P.title)}" placeholder="${T?'Ranking Funniest *Dog* Videos':'POV: your dog hears the treat bag'}">
+      <div class="hint">Put *stars* around a word to colour it, **double** for the second colour, | for a line break.</div>
+      <h3 style="margin-top:16px">Look</h3>
+      <div class="looks" id="looks">${LOOKS[P.template].map(([k,n,d])=>`<div class="look ${P.preset===k?'on':''}" data-k="${k}"><b>${n}</b><span>${d}</span></div>`).join('')}</div>
+      ${T?`<label>Playback order</label><select id="order">
+          <option value="countdown">Countdown (last rank first, #1 at the end)</option>
+          <option value="countup">Count up (#1 first)</option><option value="list">As listed</option></select>`:''}
+      <div class="row"><div><label>Watermark</label><input id="wm" value="${esc(P.watermark)}" placeholder="@YourChannel"></div>
+      <div style="max-width:110px"><label>Max seconds</label><input id="maxs" type="number" value="${P.max_seconds??''}"></div></div>
+      <details><summary>Fine-tune the look</summary>
+        <div class="row"><div><label>Colour word</label><input type="color" id="hl"></div><div><label>Second colour</label><input type="color" id="hl2"></div></div>
+        <div class="row"><div><label>Title size</label><input type="number" id="tsize"></div><div><label>Title height (y)</label><input type="number" id="ty"></div></div>
+        ${T?`<div class="row"><div><label>Label size</label><input type="number" id="lsize"></div><div><label>Label colour</label><input type="color" id="lcol"></div></div>
+        <div class="row"><div><label>Number colours</label><select id="ncol">${CFG.num_colors.map(n=>`<option>${n}</option>`).join('')}</select></div>
+        <div><label>Number column top</label><input type="number" id="ctop"></div></div>`:''}
+        <div class="row"><div><label>Background</label><input type="color" id="bgc"></div><div><label>Title shows for (s, 0 = always)</label><input type="number" step="0.5" id="tsec"></div></div>
+        <div class="row"><div><label>Clip area top</label><input type="number" id="btop"></div><div><label>Clip area height</label><input type="number" id="bh"></div></div>
+        <div class="row"><div><label>Title font</label><select id="tfont">${CFG.fonts.map(f=>`<option>${f}</option>`).join('')}</select></div></div>
+        <button class="ghost small" id="resetlook" style="margin-top:10px">Reset to the preset</button>
+      </details>
+    </div>
+   </div>
+   <div class="mid">
+     <div class="addbox">
+       <b>Add clips</b> <span class="muted">paste one or more TikTok, Instagram or YouTube links</span>
+       <textarea id="links" rows="2" placeholder="https://www.tiktok.com/@creator/video/..." style="margin-top:8px"></textarea>
+       <div class="row" style="margin-top:8px"><button class="primary" id="imp" style="flex:0">Import</button>
+       <button id="fromlib" style="flex:0;white-space:nowrap">From library</button>
+       <label style="flex:0;margin:0"><input type="file" id="up" accept="video/*" style="display:none"><span class="pill" style="cursor:pointer;padding:8px 12px">Upload file</span></label>
+       <span class="muted" id="impstate" style="font-size:12px"></span></div>
+     </div>
+     <div id="clips"></div>
+   </div>
+   <div class="right">
+     <div class="panel">
+       <div id="phone" class="phone"><img id="previmg" alt=""><video id="prevvideo" controls playsinline style="display:none"></video><div class="spin">Drawing preview…</div></div>
+       <div class="seq" id="seq"></div>
+       <button class="primary" id="gen" style="width:100%;padding:12px">Generate video</button>
+       <div class="bar"><i id="bar"></i></div><div class="log" id="log"></div>
+       <div id="result"></div>
+     </div>
+   </div>
+  </div>`;
+  $('#back').onclick=()=>go(P.template);
+  $('#pname').oninput=e=>{P.name=e.target.value;changed(false)};
+  $('#title').oninput=e=>{P.title=e.target.value;changed()};
+  $$('.look').forEach(l=>l.onclick=()=>{P.preset=l.dataset.k;$$('.look').forEach(x=>x.classList.toggle('on',x===l));fillLook();changed()});
+  if(T){$('#order').value=P.order;$('#order').onchange=e=>{P.order=e.target.value;sel=0;renderClips();changed()}}
+  $('#wm').oninput=e=>{P.watermark=e.target.value;changed()};
+  $('#maxs').oninput=e=>{P.max_seconds=e.target.value?+e.target.value:null;changed(false)};
+  const bind=(id,key,num)=>{const el=$('#'+id); if(!el)return; el.onchange=el.oninput=e=>setStyle(key,num?(e.target.value===''?'':+e.target.value):e.target.value)};
+  bind('hl','highlight');bind('hl2','highlight2');bind('tsize','title_size',1);bind('ty','title_y',1);bind('lsize','label_size',1);
+  bind('lcol','label_color');bind('ncol','num_colors');bind('ctop','col_top',1);bind('bgc','background');bind('tsec','title_seconds',1);
+  bind('btop','box_top',1);bind('bh','box_height',1);bind('tfont','title_font');
+  $('#resetlook').onclick=()=>{P.style={};fillLook();changed()};
+  fillLook();
+  $('#imp').onclick=importLinks; $('#fromlib').onclick=()=>pickFromLibrary(); $('#up').onchange=uploadFile;
+  $('#gen').onclick=generate;
+  renderClips(); drawPreview(); showResult();
+}
+function fillLook(){const L=look();const set=(id,v)=>{const el=$('#'+id); if(el&&v!=null) el.value=v};
+  set('hl',L.highlight);set('hl2',L.highlight2||'#ffffff');set('tsize',L.title_size);set('ty',L.title_y);set('lsize',L.label_size);
+  set('lcol',L.label_color);set('ncol',L.num_colors);set('ctop',L.col_top);set('bgc',L.background);set('tsec',L.title_seconds||0);
+  set('btop',L.box_top??0);set('bh',L.box_height??1920);set('tfont',L.title_font)}
+
+function clipCard(c,i){
+  const m=LIB.find(x=>x.file===c.file)||{};
+  const T=P.template==='ranking';
+  const shots=(m.shots||[]).length>1?`<div class="shots"><span class="muted" style="font-size:11px">Shots:</span>${m.shots.map(([a,b],k)=>`<button class="ghost" data-shot="${a},${b}">${k+1} · ${a.toFixed(1)}–${b.toFixed(1)}s</button>`).join('')}</div>`:'';
+  const q=m.quality&&m.quality!=='ok'?`<span class="pill warn">${esc(m.quality)}</span>`:(m.quality?'<span class="pill ok">sharp</span>':'');
+  return `<div class="clip ${playback()[sel]?._i===i?'sel':''}" data-i="${i}">
+    <img class="thumb" src="${m.thumb?media(m.thumb):''}" title="Play this clip">
+    <div>
+     <div class="head">${T?`<select class="rk" style="width:70px">${P.clips.map((_,k)=>`<option ${c.rank===k+1?'selected':''}>${k+1}</option>`).join('')}</select>`:`<span class="rank">${i+1}</span>`}
+       <div class="meta"><b style="color:var(--text)">${esc(c.credit||m.creator||'')}</b> ${m.views?`· ${fmt(m.views)} views`:''} ${m.engagement?`· ${fmt(m.engagement)} likes+comments+shares`:''}<br>${m.width?`${m.box?m.box.w+'×'+m.box.h:''} picture · ${m.duration}s`:''} ${q}</div>
+       <div class="tools"><button class="small ghost up">↑</button><button class="small ghost dn">↓</button><button class="small ghost del">✕</button></div></div>
+     ${T?`<label>Label (the punchline, one emoji is plenty)</label><input class="lab" value="${esc(c.label)}" placeholder="Get tf outta here 😜">`:''}
+     <label>Caption on the clip (optional)</label><input class="cap" value="${esc(c.caption)}" placeholder="${T?'':'he really thought he was slick'}">
+     <div class="trim" style="margin-top:6px">
+       <div><label>Start (s)</label><input class="st" type="number" step="0.1" value="${c.start??0}"></div>
+       <div><label>End (s)</label><input class="en" type="number" step="0.1" value="${c.end??''}" placeholder="${m.duration??''}"></div>
+       <div><label>Volume</label><input class="vol" type="number" step="0.1" value="${c.volume??1}"></div></div>
+     ${shots}
+     <details><summary>Picture placement</summary>
+       <div class="row"><div><label>Fit</label><select class="fit"><option value="auto">Auto (full width)</option><option value="fit">Whole picture (no trim)</option></select></div>
+       <div><label>Keep (when trimmed)</label><select class="focus"><option value="">Auto (hide source text)</option><option value="0">Top</option><option value="0.42">Middle</option><option value="1">Bottom</option></select></div></div>
+       <div class="hint">The sides are never cropped. Auto finds the real picture inside bars or blurred padding${m.box?` (found ${m.box.w}×${m.box.h} at y=${m.box.y})`:''}.</div>
+     </details>
+    </div></div>`;
+}
+function renderClips(){
+  $('#clips').innerHTML=P.clips.length?P.clips.map(clipCard).join(''):'<div class="muted" style="padding:20px;text-align:center">No clips yet. Paste links above.</div>';
+  $$('.clip').forEach(el=>{
+    const i=+el.dataset.i, c=P.clips[i];
+    const on=(cls,fn,ev='input')=>{const x=$(cls,el); if(x) x.addEventListener(ev,fn)};
+    on('.lab',e=>{c.label=e.target.value;changed()});
+    on('.cap',e=>{c.caption=e.target.value;changed()});
+    on('.st',e=>{c.start=+e.target.value||0;changed()});
+    on('.en',e=>{c.end=e.target.value===''?null:+e.target.value;changed()});
+    on('.vol',e=>{c.volume=+e.target.value||1;changed(false)});
+    on('.rk',e=>{const r=+e.target.value, other=P.clips.find(x=>x!==c&&x.rank===r); if(other) other.rank=c.rank; c.rank=r; renderClips(); changed()},'change');
+    const fit=$('.fit',el); fit.value=c.fit||'auto'; fit.onchange=e=>{c.fit=e.target.value;changed()};
+    const fo=$('.focus',el); fo.value=c.focus==null?'':String(c.focus); fo.onchange=e=>{c.focus=e.target.value===''?null:+e.target.value;changed()};
+    $('.up',el).onclick=()=>{if(i>0){[P.clips[i-1],P.clips[i]]=[P.clips[i],P.clips[i-1]];renum();renderClips();changed()}};
+    $('.dn',el).onclick=()=>{if(i<P.clips.length-1){[P.clips[i+1],P.clips[i]]=[P.clips[i],P.clips[i+1]];renum();renderClips();changed()}};
+    $('.del',el).onclick=()=>{P.clips.splice(i,1);renum();sel=0;renderClips();changed()};
+    $$('[data-shot]',el).forEach(b=>b.onclick=()=>{const [a,z]=b.dataset.shot.split(',').map(Number);c.start=a;c.end=z;renderClips();changed()});
+    $('.thumb',el).onclick=()=>{const v=$('#prevvideo');v.src=media(c.file)+'#t='+(c.start||0);v.style.display='block';$('#previmg').style.display='none';v.play()};
+    el.addEventListener('focusin',()=>{const k=playback().findIndex(x=>x._i===i); if(k!==sel){sel=k;seqButtons();$$('.clip').forEach(x=>x.classList.toggle('sel',x===el));drawPreview()}});
+  });
+  seqButtons();
+}
+function renum(){ if(P.template!=='ranking') return; } // ranks stay attached to clips
+function addClip(m){
+  const used=new Set(P.clips.map(c=>c.rank)); let r=1; while(used.has(r)) r++;
+  const firstShot=(m.shots&&m.shots.length>1)?m.shots[0]:null;
+  P.clips.push({file:m.file,url:m.url||'',credit:m.creator||'',rank:r,label:'',caption:'',start:firstShot?firstShot[0]:0,end:firstShot?firstShot[1]:null,volume:1,fit:'auto',focus:null,crop:null});
+}
+async function refreshLib(){LIB=await api('/api/library')}
+async function importLinks(){
+  const url=$('#links').value.trim(); if(!url) return;
+  $('#imp').disabled=true; $('#impstate').textContent='Downloading…';
+  try{
+    const {job:id}=await api('/api/import',{method:'POST',body:{url}});
+    const j=await job(id,j=>$('#impstate').textContent=j.log.slice(-1)[0]||'Working…');
+    if(j.status==='error') throw new Error(j.error);
+    await refreshLib(); j.result.forEach(addClip); $('#links').value=''; $('#impstate').textContent=`Added ${j.result.length} clip(s)`;
+    renderClips(); changed();
+  }catch(e){$('#impstate').textContent='';toast('Import failed: '+e.message,6000)}
+  $('#imp').disabled=false;
+}
+async function uploadFile(e){
+  const f=e.target.files[0]; if(!f) return; const fd=new FormData(); fd.append('file',f);
+  $('#impstate').textContent='Uploading…';
+  const r=await fetch('/api/upload',{method:'POST',body:fd}); const {job:id}=await r.json();
+  const j=await job(id); await refreshLib(); if(j.result){addClip(j.result);renderClips();changed()} $('#impstate').textContent='';
+}
+async function pickFromLibrary(){
+  await refreshLib();
+  $('#modalbox').innerHTML=`<div class="row"><h1 style="flex:1">Pick clips</h1><button class="ghost" id="mclose" style="flex:0">Close</button></div>
+   <div class="libgrid" style="margin-top:12px">${LIB.map((m,k)=>`<div class="libitem" data-k="${k}"><img src="${m.thumb?media(m.thumb):''}"><div class="t"><b>${esc(m.creator||m.name)}</b>${fmt(m.views)} views · ${m.duration}s</div></div>`).join('')||'<p class="muted">Library is empty.</p>'}</div>`;
+  $('#modal').classList.add('on'); $('#mclose').onclick=()=>$('#modal').classList.remove('on');
+  $$('.libitem').forEach(x=>x.onclick=()=>{addClip(LIB[+x.dataset.k]);x.style.outline='2px solid var(--accent)';renderClips();changed()});
+}
+async function generate(){
+  $('#gen').disabled=true; $('#log').textContent=''; $('#bar').style.width='2%';
+  await api('/api/projects/'+P.id,{method:'PUT',body:P});
+  try{
+    const {job:id}=await api(`/api/projects/${P.id}/render`,{method:'POST',body:{}});
+    const j=await job(id,j=>{$('#bar').style.width=Math.round(j.progress*100)+'%';$('#log').textContent=j.log.slice(-4).join('\n')});
+    if(j.status==='error') throw new Error(j.error);
+    showResult(true);
+  }catch(e){toast('Render failed: '+e.message,8000)}
+  $('#gen').disabled=false;
+}
+async function showResult(play){
+  const rs=await api('/api/renders'); const r=rs.find(x=>x.file.endsWith('/'+P.id+'.mp4')); if(!r){$('#result').innerHTML='';return}
+  $('#result').innerHTML=`<div class="player" style="margin-top:12px"><b>Last render</b> <span class="muted">${r.seconds?r.seconds+'s · ':''}${new Date(r.updated*1000).toLocaleString()}</span>
+    <div class="row" style="margin-top:8px"><button id="playres">▶ Play in phone</button><a href="${media(r.file)}" download><button>⬇ Download</button></a></div>
+    <label>Description with credits</label><textarea rows="4" readonly>${esc(r.description)}</textarea></div>`;
+  $('#playres').onclick=()=>{const v=$('#prevvideo');v.src=media(r.file)+'&v='+r.updated;v.style.display='block';$('#previmg').style.display='none';v.play()};
+  if(play) $('#playres').click();
+}
+
+// ------------------------------------------------------------------ library page
+async function libraryPage(){
+  await refreshLib();
+  $('#page').innerHTML=`<h1>Library</h1><p class="sub">Every imported clip with its stats. Long compilations are split into shots automatically, so you can reuse the strongest moments.</p>
+   <div class="addbox"><b>Import links</b><textarea id="links" rows="2" placeholder="Paste TikTok / Instagram / YouTube links, one per line" style="margin-top:8px"></textarea>
+   <div class="row" style="margin-top:8px"><button class="primary" id="imp" style="flex:0">Import</button><span id="impstate" class="muted"></span></div></div>
+   <div class="libgrid">${LIB.map((m,k)=>`<div class="libitem" data-k="${k}"><img src="${m.thumb?media(m.thumb):''}"><div class="t"><b>${esc(m.creator||m.name)}</b>
+     ${m.views?fmt(m.views)+' views · ':''}${m.engagement?fmt(m.engagement)+' eng · ':''}${m.duration}s<br>${(m.shots||[]).length} shots · ${m.box?m.box.w+'×'+m.box.h:''} ${m.quality!=='ok'?'<span class="pill warn">soft</span>':''}
+     <div class="row" style="margin-top:6px"><a href="${esc(m.url||'#')}" target="_blank" style="font-size:11px">source</a><button class="small ghost del" data-f="${esc(m.file)}" style="flex:0">Delete</button></div></div></div>`).join('')}</div>`;
+  $('#imp').onclick=async()=>{const url=$('#links').value.trim(); if(!url) return; $('#impstate').textContent='Downloading…';
+    const {job:id}=await api('/api/import',{method:'POST',body:{url}}); const j=await job(id,j=>$('#impstate').textContent=j.log.slice(-1)[0]||'');
+    if(j.status==='error') toast(j.error,6000); libraryPage()};
+  $$('.libitem img').forEach(img=>img.onclick=()=>{const m=LIB[+img.closest('.libitem').dataset.k]; window.open(media(m.file))});
+  $$('.del').forEach(b=>b.onclick=async e=>{e.stopPropagation(); await api('/api/library?path='+encodeURIComponent(b.dataset.f),{method:'DELETE'}); libraryPage()});
+}
+async function rendersPage(){
+  const rs=await api('/api/renders');
+  $('#page').innerHTML=`<h1>Finished videos</h1><p class="sub">Download a video, or copy its description with the creator credits.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${rs.map(r=>`<div class="card"><video src="${media(r.file)}#t=0.5" controls preload="metadata" style="width:100%;border-radius:8px;aspect-ratio:9/16;background:#000"></video>
+   <b style="display:block;margin-top:8px">${esc(r.name)}</b><span class="muted" style="font-size:12px">${r.seconds||''}s · ${new Date(r.updated*1000).toLocaleString()}</span>
+   <textarea rows="3" readonly style="margin-top:6px;font-size:11px">${esc(r.description)}</textarea></div>`).join('')||'<p class="muted">Nothing rendered yet.</p>'}</div>`;
+}
+
+(async()=>{CFG=await api('/api/config'); $('#homeinfo').textContent='Files: '+CFG.home; await refreshLib(); go(location.hash.slice(1)||'ranking')})();
+</script>
+</body>
+</html>
