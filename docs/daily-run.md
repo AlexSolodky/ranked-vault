@@ -51,6 +51,17 @@ Write the video to `queue/<account>/NNNN-slug.mp4` and the metadata next to it a
 `{"title", "description", "tiktok_caption", "edit_style"}`. Keep the spec or compilation JSON under
 `/mnt/project-files/<brand>/videos/NNN-slug/` with the render.
 
+## 2b. Scout clips (first run of the day, at least 20 minutes)
+
+Alex (Dec 3): spend at least 20 minutes a day going through proven compilations and pulling clips.
+- Only compilations with 500K+ likes + comments + shares; download them in full (best format) into
+  `daily-dose-of-dogs/clips/`.
+- Prioritise the first few clips of each compilation: creators put their strongest moments first.
+- Cut candidate moments and log each one in `/mnt/project-files/clip-library.jsonl`
+  (`{"file", "start", "end", "theme", "position_in_source", "source_url", "engagement", "used_on": []}`),
+  so restocking picks from a ready library instead of searching from scratch.
+- Run `check --source` on every source; anything under 1080 wide or soft never enters the library.
+
 ## 3. Learn (evening run only)
 
 1. Pick 2 top-performing compilation Shorts in our niche from the last 2 weeks (500K+ engagement).
