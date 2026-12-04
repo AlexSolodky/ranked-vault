@@ -74,7 +74,7 @@ Rules from Alex (project memory has the details):
   `yt-dlp -o "NN-handle-%(id)s.%(ext)s"` to download into `daily-dose-of-dogs/clips/`.
 - Quality: `python -m ranked_vault check --source clip.mp4` must pass (1080 wide and sharp). Skip 720p
   sources even if the clip is great.
-- DDoD: about a 45-60s themed compilation, 8-10 clips, no voiceover, `python -m ranked_vault compile`.
+- DDoD: a 60-90s themed compilation (every top dog account posts 60s+, built for TikTok Creator Rewards; see reports/top-accounts-monetization.md), 12-20 clips, no voiceover, `python -m ranked_vault compile`.
   Open with the same first one or two clips, in the same order, as the proven source compilation (Alex's rule);
   the rest can come from other sources or be reordered. Our hook, captions and trims always go on top.
   Style (Alex, Dec 3, latest): edited compilations only, no music for now (the `"music"` option in
