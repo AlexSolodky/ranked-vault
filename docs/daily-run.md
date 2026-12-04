@@ -62,8 +62,8 @@ and they didn't open the way proven videos do. Rules from now on:
   turns the account into their personal one.
 - **YouTube: make money from views and engagement, within the monetization rules.** The animal channels that earn
   (Ginger Cat ~$18K a month, Petflix ~$5K, PetsFun ~$2K) earn from **long-form compilations**. Shorts barely pay.
-  Plan: Shorts as the funnel, plus one long video a week per channel (DDoD 10-15 minute "funniest dogs" compilation,
-  RankVault 8-12 minute top-10 ranking). Proposed to Alex Dec 3; confirm before the first long-form upload.
+  Plan (Alex approved Dec 3, 8:31 PM): 5-10 Shorts a day per channel, plus one long video a week per channel (DDoD 10-15 minute "funniest dogs" compilation,
+  RankVault 8-12 minute top-10 ranking). Posting resumes only once the Studio app is in use (Alex, Dec 3, 7:50 PM).
 
 ## 1. Post
 
