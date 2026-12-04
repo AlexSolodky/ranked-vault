@@ -168,3 +168,7 @@ what's working, what's not, what changes next. Keep it under 150 words, with num
 `/mnt/project-files/reports/`.
 
 Otherwise runs are silent: only message Alex for a result worth knowing, a blocker, or the report.
+
+## Studio options (Dec 4)
+- Black text cards between clips (blakecore.0 style): `"cards": {"enabled": true, "text": "Lovely Puppy 😂", "seconds": 0.67}`, with `"before_first": true` to add one before the first clip and a per-clip `"card": "..."` override. Leave `"title"` empty for no hook title.
+- Weekly long videos: `"canvas": "16:9"` (1920x1080) and `"max_seconds": null` for 10-15 minutes.
