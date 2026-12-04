@@ -152,6 +152,9 @@ Not research-heavy topics: the point is effort spent finding proven, sharp clips
   skills), @basket._.aura (streetball edits). Mascot accounts (@sportz_editz230, @baseball023,
   @lemmah774, @lacek.spannenberg) only had 720p or soft copies: ideas only.
 
+## 2d. Grow the TikTok account database (8:17 AM run)
+No TikTok posting until Alex and Claude plan the TikTok style together. Each morning, add new dog/cat accounts to /mnt/project-files/tiktok/account-db/ (README explains how). Keep the ones with at least 1,000 followers per video, then refresh videos.jsonl with their videos so the most viral ones are ready to copy.
+
 ## 3. Learn (8:17 PM run only)
 
 1. Pick 2 top-performing compilation Shorts in our niche from the last 2 weeks (500K+ engagement).
