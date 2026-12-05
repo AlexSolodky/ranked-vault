@@ -17,6 +17,8 @@ Alex: "for the youtube, we want to add lists, sound effects and edits to the dog
 5. Build: `bash /mnt/project-files/tools/ddod_list_batch.sh <project> <queue-name> "<title>"` (makes the list project from a compilation project, renders, adds fx, copies into the queue). Then write the queue JSON and check a frame sheet.
 6. First clip from the proven source; no voiceover, no music. Credit creators in the description.
 7. Weekly long video, 8-12 min: "Ranking the funniest dogs of the week", list + fx.
+8. **No choppy songs (Alex, Dec 4 9:41 PM: deleted the dachshund list for a "jumbled up song" and clips "too fast").** Never cut clips from a source that has one song running the whole way through. Check with `yt-dlp -j` (named track = skip) AND tools/segment.py, which flags `music_bed` when the audio stays loud across the source's cuts (≥80%). Skip any library segment with `music_bed: true` or from sources 30, 35, 37, 43, 46, 24.
+9. **Pacing:** every clip at least 3.5s (prefer 4-7s), 5-7 clips per list.
 
 ## RankVault (YouTube Shorts)
 Studio template `ranking`, preset `blur`, `max_seconds` 58, `"fit":"fit"`.
