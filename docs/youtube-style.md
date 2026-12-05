@@ -8,17 +8,15 @@ Alex's rules: both YouTube channels are **edited enough to be monetized**. TikTo
 - Every video therefore needs **our own creative input**: our choice and order of clips, our trims, our hook, and our written commentary on screen (captions or labels). Credit creators in the description.
 - Eligibility now: 1,000 subs plus 4,000 watch hours (12 months), or 10M Shorts views (90 days). **From Feb 1 2027 new applicants need 8,000 hours or 20M Shorts views**, so apply before Jan 31 2027 if we qualify. From Feb 1 2027, Shorts revenue also needs 10M Shorts views per 90 days.
 
-## Daily Dose of Dogs (YouTube Shorts)
-Studio template `compilation`, preset `bold`, `max_seconds` 58, `"fit":"fit"`. **Dec 4 evening (Alex): the light native-box look was "pretty minimal editing" and got zero views. The bold look is now the default for every DDoD Short; the native look is retired.** Every video has:
-1. **Hook title** at the top: one theme, one highlighted word, plus a pull-through such as "wait for the last one" or "watch till the end".
-2. **Our own caption on every clip that has no burned-in text.** It's a short, funny, human line about what the dog is doing, never a description ("dramatic floor roll for no reason", not "dog rolls on floor"). Skip clips that already have source text, so nothing clashes. Use `"style": {"caption_size": 64, "caption_style": "bold", "title_size": 84}`: big white text with a black outline and an emoji, readable at a glance.
-3. **Trims**: cut dead starts and ends. Clips run 3-7s, 9-15 per video, 45-58s total.
-4. **Order**: the first 1-2 clips come from the proven source compilation in the same order. Mix the rest from at least 2 creators, and put the funniest clip last.
-5. Watermark "Daily Dose of Dogs". No voiceover, no music (Alex), no zoom or crop, no cats yet.
-6. Vary the theme every video (breeds, behaviours, situations), and vary the hook wording and pull-through.
-7. **Clip counter on every video** ("3/10 …" at the start of each caption), so viewers know how many are left. A/B test instead: hook wording, clip count (8 vs 12) and the strongest-first vs strongest-last order. Keep what wins in the reports.
-8a. First 3 seconds: the hook is on screen from frame 1 and the first clip starts on the action (trim any setup).
-8. Weekly long video, 8-12 min: "Funniest dogs of the week", with a caption on every clip and chapter cards between themes.
+## Daily Dose of Dogs (YouTube Shorts) — UPDATED Dec 4 8 PM (Alex)
+Alex: "for the youtube, we want to add lists, sound effects and edits to the dog videos". Model: **@paikkclips** (Dachshund 10M, Pug 9.8M, Dogs Eating 14M). Alex deleted all Dec 4 low-edit DDoD Shorts. Every DDoD Short now:
+1. **Ranking list**, Studio template `ranking`, preset `full` (clip full screen), `order` "list" (ranks count down 7→1, best last), 5-7 clips, 20-45s, `max_seconds` 58, `"fit":"fit"`.
+2. Title "Ranking Best *Breed/Theme* Moments" (one highlighted word). Breed and behaviour themes win (dachshund, pug, GSD, golden, chihuahua, pitbull, dogs eating, dogs understanding humans).
+3. Each rank fills with a 1-2 word label + emoji ("Mistake 😂", "Thief 🍗", "Cute 🥰"), plus our own funny caption on the clip (bold).
+4. **Sound effects + edits** via /mnt/project-files/tools/fx.py: whoosh on every cut, ding when each clip starts, bass boom on the #1 punchline, 8% punch-in zoom on every cut. All sounds synthesized by us.
+5. Build: `bash /mnt/project-files/tools/ddod_list_batch.sh <project> <queue-name> "<title>"` (makes the list project from a compilation project, renders, adds fx, copies into the queue). Then write the queue JSON and check a frame sheet.
+6. First clip from the proven source; no voiceover, no music. Credit creators in the description.
+7. Weekly long video, 8-12 min: "Ranking the funniest dogs of the week", list + fx.
 
 ## RankVault (YouTube Shorts)
 Studio template `ranking`, preset `blur`, `max_seconds` 58, `"fit":"fit"`.
