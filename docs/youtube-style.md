@@ -9,14 +9,15 @@ Alex's rules: both YouTube channels are **edited enough to be monetized**. TikTo
 - Eligibility now: 1,000 subs plus 4,000 watch hours (12 months), or 10M Shorts views (90 days). **From Feb 1 2027 new applicants need 8,000 hours or 20M Shorts views**, so apply before Jan 31 2027 if we qualify. From Feb 1 2027, Shorts revenue also needs 10M Shorts views per 90 days.
 
 ## Daily Dose of Dogs (YouTube Shorts)
-Studio template `compilation`, preset `native`, `max_seconds` 58, `"fit":"fit"`. Every video has:
+Studio template `compilation`, preset `bold`, `max_seconds` 58, `"fit":"fit"`. **Dec 4 evening (Alex): the light native-box look was "pretty minimal editing" and got zero views. The bold look is now the default for every DDoD Short; the native look is retired.** Every video has:
 1. **Hook title** at the top: one theme, one highlighted word, plus a pull-through such as "wait for the last one" or "watch till the end".
-2. **Our own caption on every clip that has no burned-in text.** It's a short, funny, human line about what the dog is doing, never a description ("dramatic floor roll for no reason", not "dog rolls on floor"). Skip clips that already have source text, so nothing clashes. Use `"style": {"caption_size": 54}` so captions read on a phone.
+2. **Our own caption on every clip that has no burned-in text.** It's a short, funny, human line about what the dog is doing, never a description ("dramatic floor roll for no reason", not "dog rolls on floor"). Skip clips that already have source text, so nothing clashes. Use `"style": {"caption_size": 64, "caption_style": "bold", "title_size": 84}`: big white text with a black outline and an emoji, readable at a glance.
 3. **Trims**: cut dead starts and ends. Clips run 3-7s, 9-15 per video, 45-58s total.
 4. **Order**: the first 1-2 clips come from the proven source compilation in the same order. Mix the rest from at least 2 creators, and put the funniest clip last.
 5. Watermark "Daily Dose of Dogs". No voiceover, no music (Alex), no zoom or crop, no cats yet.
 6. Vary the theme every video (breeds, behaviours, situations), and vary the hook wording and pull-through.
-7. A/B test: about 1 in 3 videos uses the "heavy" variant, with a clip counter in the caption ("3/10 …") and `caption_style` "bold". Keep it if it doesn't do worse.
+7. **Clip counter on every video** ("3/10 …" at the start of each caption), so viewers know how many are left. A/B test instead: hook wording, clip count (8 vs 12) and the strongest-first vs strongest-last order. Keep what wins in the reports.
+8a. First 3 seconds: the hook is on screen from frame 1 and the first clip starts on the action (trim any setup).
 8. Weekly long video, 8-12 min: "Funniest dogs of the week", with a caption on every clip and chapter cards between themes.
 
 ## RankVault (YouTube Shorts)
